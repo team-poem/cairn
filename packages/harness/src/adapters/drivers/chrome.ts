@@ -1108,13 +1108,13 @@ export class ChromeDevToolsDriver implements Driver {
       // Its exact selected ref is revalidated by actionUid and again at dispatch.
       const chosen = declaration.index === undefined ? undefined : result.items[declaration.index];
       const chosenRow = chosen?.target?.ref && boundRows.get(chosen.target.ref);
-      if (result.complete && chosenRow && !chosen.disabled && !chosen.target?.occluded) await observation.validate(chosenRow.uid);
+      if ((result.complete || result.prefixLength !== undefined) && chosenRow && !chosen.disabled && !chosen.target?.occluded) await observation.validate(chosenRow.uid);
       if (this.observationVersion !== version || await this.selectedPage() !== page) {
         throw new CollectionSelectionError("stale", "collection capture was superseded");
       }
       await this.hostRoots?.assertStamp(stamp);
       if (this.observationVersion !== version) throw new CollectionSelectionError("stale", "collection capture was superseded before publication");
-      if (result.complete) for (const item of result.items) {
+      if (result.complete || result.prefixLength !== undefined) for (const item of result.items) {
         if (item.target?.ref) {
           this.references.set(item.target.ref, boundRows.get(item.target.ref)!);
           this.collectionObservations.set(item.target.ref, observation);

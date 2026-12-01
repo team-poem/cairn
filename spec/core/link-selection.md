@@ -36,9 +36,11 @@ refused, and so is any unexpected field. All selectors are nonblank strings of a
   resolve to the same `href`, such as a card's image link and title link. The member still counts
   once, and the first link in DOM order receives the click. Links with different destinations
   leave the member without an action. Equal URLs in different members are never merged.
-- `expectedCount` is required, and `index` must be below it. Plain links expose no total, so the
-  host's count is the only completeness evidence. It is trusted input: a count that happens to
-  equal a lazily loaded window cannot be detected, as for the role form.
+- Supply either `expectedCount` or `minCount`. With `expectedCount`, `index` must be below it;
+  the count is a trusted total assertion. A count that happens to equal a lazily loaded window
+  cannot be detected, as for the role form. With `minCount`, the driver must instead establish a
+  [verified prefix](collection-selection.md#verified-prefixes-380) from the logical start.
+  The minimum must be at least `index + 1` and never supplies start evidence by itself.
 
 Predicate `choice` and `conditions` are not supported for links.
 
@@ -74,7 +76,7 @@ a link declaration or a link key.
 | `readLinkArrival()` | nothing | the relation stays unconfirmed |
 
 `observeLinkCollection` returns the same `CollectionObservation` as the role form, one item per
-member. Core checks completeness, the declared count, positions and the selected action, which must
+member. Core checks the declared full or prefix coverage, the declared count, positions and the selected action, which must
 be a `link` (its name is not checked, because an image link may have none).
 `Driver.observeCollection` receives only the role form (`CollectionTarget`), and
 `clickWithSelectedItemEvidence` and `readResourceKey` receive only attribute keys.

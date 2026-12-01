@@ -14,7 +14,7 @@ const link = (id: string, extra = "") => `<a id="${id}" data-role="link" href="/
 const html = `<div class="grid">${["alpha", "bravo", "charlie"].map(id => link(id)).join("")}</div>
   <nav>${link("nav-home")}</nav>`;
 
-function grid(overrides: Partial<LinkCollectionScope> = {}, links: Partial<LinkMembership> = {}): Target {
+function grid(overrides: Partial<LinkCollectionScope & { minCount?: never }> = {}, links: Partial<LinkMembership> = {}): Target {
   return { collection: { links: { scope: ".grid", member: ":scope > a", ...links }, order: "dom", index: 1, expectedCount: 3, ...overrides } };
 }
 
@@ -315,3 +315,64 @@ test.each([
       .toEqual(expected);
   });
 });
+
+
+for (const form of ["links", "roles"] as const) {
+  const prefixTarget = (): Target => ({ collection: form === "links"
+    ? { links: { scope: ".grid", member: ":scope > a" }, order: "dom", index: 1, minCount: 2 }
+    : { root: { role: "list", name: "Feed" }, itemRole: "listitem", target: { role: "link" }, order: "dom", index: 1, minCount: 2 } });
+  const feed = (ids: string[]) => `<div class="grid" ${form === "roles" ? 'data-role="list" role="list" aria-label="Feed"' : ""}>` +
+    ids.map((id, index) => form === "links" ? link(id, ` aria-posinset="${index + 1}" aria-setsize="-1"`)
+      : `<div data-role="listitem" role="listitem" aria-posinset="${index + 1}" aria-setsize="-1">${link(id)}</div>`).join("") + "</div>";
+  test(`${form}: appending after a verified prefix clicks B once; fresh replay selects A`, async () => {
+    await withPage(async ({ page, driver, actions }) => {
+      await page.setContent(feed(["alpha", "bravo"]));
+      const bound = await resolveCollectionTarget(driver, prefixTarget());
+      await page.evaluate(`document.querySelector('.grid').insertAdjacentHTML('beforeend', ${JSON.stringify(
+        form === "links" ? link("charlie")
+          : `<div data-role="listitem" role="listitem">${link("charlie")}</div>`)} )`);
+      await driver.click(bound.target, bound.ref);
+      expect(actions).toEqual(["click:bravo"]);
+      await page.setContent(feed(["charlie", "alpha", "bravo"]));
+      await clicked(driver, prefixTarget());
+      expect(actions).toEqual(["click:bravo", "click:alpha"]);
+    });
+  });
+  for (const mutation of ["insert", "remove", "replace", "reorder", "position", "href"] as const) {
+    test(`${form}: refuses ${mutation} within the prefix without a click`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(["alpha", "bravo"]));
+        const bound = await resolveCollectionTarget(driver, prefixTarget());
+        await page.evaluate(`(() => {
+          const mutation = ${JSON.stringify(mutation)};
+          const root = document.querySelector('.grid'), first = root.children[0], second = root.children[1];
+          if (mutation === "insert") root.prepend(first.cloneNode(true));
+          if (mutation === "remove") first.remove();
+          if (mutation === "replace") first.replaceWith(first.cloneNode(true));
+          if (mutation === "reorder") root.prepend(second);
+          if (mutation === "position") first.setAttribute('aria-posinset', '41');
+          if (mutation === "href") document.querySelector('#bravo').setAttribute('href', '/other');
+        })()`);
+        await expect(driver.click(bound.target, bound.ref)).rejects.toThrow();
+        expect(actions).toEqual([]);
+      });
+    });
+  }
+  for (const coverage of ["window", "missing", "gap", "short"] as const) {
+    test(`${form}: refuses ${coverage} prefix coverage`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(coverage === "short" ? ["alpha"] : ["alpha", "bravo"]));
+        await page.evaluate(`(() => {
+          const coverage = ${JSON.stringify(coverage)};
+          [...document.querySelector('.grid').children].forEach((member, index) => {
+            if (coverage === "window") member.setAttribute('aria-posinset', String(index + 41));
+            if (coverage === "missing") member.removeAttribute('aria-posinset');
+            if (coverage === "gap") member.setAttribute('aria-posinset', String(index * 2 + 1));
+          });
+        })()`);
+        await expect(clicked(driver, prefixTarget())).rejects.toThrow();
+        expect(actions).toEqual([]);
+      });
+    });
+  }
+}

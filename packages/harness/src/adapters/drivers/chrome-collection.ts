@@ -12,6 +12,7 @@ interface Row { uid: string; role: string; name: string; collectionUid?: string;
 interface Plan { rows: Row[]; root: number; items: number[]; actions: number[]; conditions: number[] }
 interface Measurement {
   complete?: unknown;
+  prefixLength?: number;
   reason?: unknown;
   items?: Array<{ action?: number; disabled?: boolean; occluded?: boolean; choice?: CollectionObservation["items"][number]["choice"] }>;
   conditions?: CollectionObservation["conditions"];
@@ -61,6 +62,10 @@ export class ChromeCollectionObservation {
     private readonly hostStamp?: string,
   ) { this.key = `collection:${identity}`; }
 
+  private covered(result: Measurement): boolean {
+    return result.complete === true || (this.selection.minCount !== undefined && result.prefixLength === this.selection.minCount);
+  }
+
   get choice() { return this.selection.choice; }
   get links() { return isLinkCollection(this.selection); }
 
@@ -75,15 +80,15 @@ export class ChromeCollectionObservation {
       throw new CollectionSelectionError("incomplete", "collection measurement is unavailable");
     }
     const complete = result.complete === true;
-    this.captured = complete;
+    this.captured = this.covered(result);
     return {
-      order: "dom", complete,
+      order: "dom", complete, ...(result.prefixLength !== undefined ? { prefixLength: result.prefixLength } : {}),
       items: result.items.map((item, position) => {
         const row = typeof item.action === "number" && Number.isInteger(item.action) ? plan.rows[item.action] : undefined;
         const target = row && plan.actions.includes(item.action!) ? candidates.get(row.uid) : undefined;
         return { position, ...(typeof item.disabled === "boolean" ? { disabled: item.disabled } : {}),
           ...(this.choice ? { choice: item.choice } : {}),
-          ...(complete && target?.ref ? { target: { ...target, disabled: item.disabled === true || target.disabled === true,
+          ...(this.captured && target?.ref ? { target: { ...target, disabled: item.disabled === true || target.disabled === true,
             ...(typeof item.occluded === "boolean" ? { occluded: item.occluded } : {}) } } : {}) };
       }),
       conditions: result.conditions,
@@ -108,7 +113,7 @@ export class ChromeCollectionObservation {
     const result = await this.measure(this.plan(await this.capture()), before!.revision as number, uid, departure);
     if (result.reason === "no same-tab destination")
       throw new CollectionSelectionError("unsupported", "the selected link has no same-tab document destination");
-    if (result.complete !== true) throw new CollectionSelectionError("stale", "collection membership, state or exact nodes changed");
+    if (!this.covered(result)) throw new CollectionSelectionError("stale", "collection membership, state or exact nodes changed");
     if (departure === undefined) return undefined;
     if (typeof result.destination !== "string") throw new CollectionSelectionError("stale", "collection observation is unavailable");
     return result.destination;
@@ -308,6 +313,21 @@ export class ChromeCollectionObservation {
       let complete = (!anyPosition || totalKnown) && (totalKnown || spec.expectedCount === members.length);
       if (root.hasAttribute('aria-rowcount') && positiveInteger(root.getAttribute('aria-rowcount')) !== members.length) complete = false;
       if (spec.expectedCount !== undefined && spec.expectedCount !== members.length) complete = false;
+      // Positive positions prove the logical start; a visible DOM window alone cannot.
+      // A minimum never supplies that evidence itself, even for host-declared CSS members.
+      const prefixMode = spec.minCount !== undefined;
+      const prefixMembers = prefixMode ? members.slice(0, spec.minCount) : [];
+      const totals = prefixMembers.map(member => member.getAttribute('aria-setsize'));
+      const knownTotals = totals.filter(value => value !== null && value !== '-1').map(positiveInteger);
+      const prefixProven = prefixMode && members.length >= spec.minCount &&
+        prefixMembers.every((member, index) => positiveInteger(member.getAttribute('aria-posinset')) === index + 1) &&
+        knownTotals.every(total => total !== undefined && total >= members.length && total === knownTotals[0]) &&
+        (!root.hasAttribute('aria-rowcount') || root.getAttribute('aria-rowcount') === '-1' ||
+          positiveInteger(root.getAttribute('aria-rowcount')) >= members.length);
+      if (prefixMode && !prefixProven) return fail('unproven prefix');
+      const prefixLength = prefixProven ? spec.minCount : undefined;
+      // Bind only the verified minimum. Later appends do not participate in its continuity.
+      if (prefixMode) { members = prefixMembers; complete = false; }
       const linkOf = member => {
         const anchors = spec.links.action ? query(member, spec.links.action) : [member];
         if (!anchors) return null;
@@ -331,6 +351,7 @@ export class ChromeCollectionObservation {
         if (action !== undefined && !rendered(element(nodes[action]))) complete = false;
         return { ...(action !== undefined ? {action} : {}), disabled: disabled(member) || (action !== undefined && disabled(element(nodes[action]))) };
       });
+      if (prefixMode && choices.some(choice => choice.action !== undefined && !rendered(element(nodes[choice.action])))) return fail('hidden action');
       const choiceKey = (member, action, declaration, identity = false) => {
         const node = declaration.scope === 'item' ? member : action;
         const value = node?.getAttribute(declaration.attribute);
@@ -360,8 +381,17 @@ export class ChromeCollectionObservation {
       const protectedNodes = [root, ...conditionNodes.map(element)];
       const contains = (parent, child) => parent === child || parent.contains?.(child);
       const touches = node => protectedNodes.some(protectedNode => contains(protectedNode, node) || contains(node, protectedNode));
-      if (state.records.some(record => touches(record.target) ||
-          (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes].some(touches)))) return fail('mutated collection');
+      const prefixNodes = [...members, ...conditionNodes.map(element)];
+      const touchesPrefix = node => prefixNodes.some(member => contains(member, node) || contains(node, member));
+      if (state.records.some(record => {
+        // Appends outside the bound prefix are allowed. Attribute/text mutations within it,
+        // removals (including reinsertions), and mutations to its ancestors remain refusals.
+        if (prefixMode && record.type === 'childList' && root.contains(record.target) &&
+            !prefixNodes.some(node => contains(node, record.target)))
+          return [...record.addedNodes, ...record.removedNodes].some(touchesPrefix);
+        return touches(record.target) ||
+          (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes].some(touches));
+      })) return fail('mutated collection');
       const actionNodes = choices.map(choice => choice.action === undefined ? null : nodes[choice.action]);
       const actionFacts = (${DOM_FOREGROUND_PROBE})(...actionNodes.map(element));
       choices.forEach((choice, index) => {
@@ -377,8 +407,9 @@ export class ChromeCollectionObservation {
           (registry && registry.status().stamp !== ownership.stamp)) return fail('measurement changed');
       state.collections ??= new Map();
       const key = ${JSON.stringify(this.key)}, saved = state.collections.get(key);
+      const covered = complete || prefixProven;
       if (selected !== null) {
-        if (!saved || !complete || saved.root !== root || saved.members.length !== members.length ||
+        if (!saved || !covered || saved.root !== root || saved.members.length !== members.length ||
             members.some((node, index) => node !== saved.members[index]) ||
             actionNodes.some((node, index) => node !== saved.actions[index]) ||
             conditionNodes.some((node, index) => node !== saved.conditions[index]) || signature !== saved.signature ||
@@ -400,14 +431,14 @@ export class ChromeCollectionObservation {
           if (link?.tagName !== 'A' || !['', '_self'].includes(target) || link.hasAttribute('download') || !url ||
               !/^https?:$/.test(url.protocol) || url.href === here.href) return fail('no same-tab destination');
           globalThis[Symbol.for(departure)] = true;
-          return {complete, items:choices, conditions, destination:url.href};
+          return {complete, prefixLength, items:choices, conditions, destination:url.href};
         }
-      } else if (complete) {
+      } else if (covered) {
         state.collections.set(key, {root, members, actions:actionNodes, conditions:conditionNodes, conditionFacts:conditions, signature,
           ...(spec.choice ? {choice:spec.choice, choiceFacts:choices.map(choice => choice.choice)} : {}),
           nodes:new Map(plan.rows.map((row, index) => [row.uid, nodes[index]]))});
       }
-      return {complete, items:choices, conditions};
+      return {complete, prefixLength, items:choices, conditions};
     }`;
   }
 }

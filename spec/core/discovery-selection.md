@@ -116,6 +116,8 @@ Rediscovery and repair stay refused for collection steps.
 
 A declaration's `target` can also be a [plain-link collection](link-selection.md):
 `{ collection: { links: { scope, member, action?, group? }, order: "dom", index, expectedCount } }`.
+Either form can use `minCount` instead of `expectedCount` for a
+[verified prefix](collection-selection.md#verified-prefixes-380); discovery retains it unchanged.
 Discovery handles it only through `Target` validation and the replay step handler, so nothing in
 this contract changes. Its `verify` uses the link key pair,
 `{ source: { kind: "href" }, destination: { kind: "location" } }`, which compares the selected

@@ -46,12 +46,12 @@ inputs and are **not** credential placeholders. Do not store credentials or priv
 ## Driver boundary and coverage
 
 `Driver.observeCollection?(selection)` supplies `CollectionObservation`: a complete ordered
-member array, each member's position and optional uniquely bound `PageElement` action, plus
+member array (or an explicitly permitted verified prefix), each member's position and optional uniquely bound `PageElement` action, plus
 condition observations in declaration order. It does not use the model shortlist. A missing
 action is represented by a member with no `target`; filtering it out would change the contract.
 Refs are private runtime handles and never persist in the Scenario.
 
-Core validates coverage, ordering, declared total and conditions before selecting an enabled
+Core validates coverage, ordering, declared total or minimum and conditions before selecting an enabled
 matching action. The built-in step handler dispatches that exact ref and preserves the original
 declaration in evidence/trace/frozen data. A custom Driver supporting this port promises to
 revalidate collection membership/order, conditions, selected identity and eligibility before
@@ -108,6 +108,57 @@ popup needs a separate continuation contract tying its eventual option to the or
 and prerequisites. Until that is available, the adapter refuses before opening the popup;
 it never commits an unchecked second click. Ordinary non-collection selects are unchanged.
 
+## Verified prefixes (#380)
+
+Both collection forms accept `minCount` instead of `expectedCount` for an explicit `index`.
+It must be a safe integer at least `index + 1`; mixing the two counts or combining `minCount`
+with predicate `choice` is invalid. The minimum describes coverage from the logical start,
+not the number of visible rows or the eventual total.
+
+```ts
+const target = {
+  collection: {
+    links: { scope: "#feed", member: ":scope > a[href]" },
+    order: "dom", index: 1, minCount: 2,
+  },
+};
+```
+
+The same `index: 1, minCount: 2` works with `root`, `itemRole` and `target` in the role form.
+`CollectionObservation.prefixLength` is a driver fact: that many initial members have been
+verified from the logical start, in DOM order with no gaps. When `complete` is false, core
+requires an integer `prefixLength >= minCount` and `prefixLength <= items.length`. A complete
+observation can also satisfy a minimum, but it must still contain at least that many members.
+Incomplete observations without this fact never authorize a click. Existing declarations without
+`minCount` still require complete membership. A prefix cannot prove a total-count assertion,
+select the last member, or authorize a predicate choice.
+
+Chrome requires `aria-posinset` values 1 through `minCount` on the initial members. Missing,
+gapped or offset positions refuse selection. `aria-setsize` may be absent or `-1`; any supplied
+positive totals must agree and cover the observed membership. Malformed or contradictory totals
+and `aria-rowcount` are refused. These rules apply to declared CSS members too. The selector or
+the absence of virtualization hints does not prove the logical start. A host whose application
+exposes no such metadata can implement either observation port with its own positive start/order
+facts and the same dispatch guarantees; Chrome does not infer them from scrolling or model output.
+
+Chrome retains the first `minCount` exact members and their actions, and reports `complete: false`
+with `prefixLength: minCount`. It rechecks the start, ordering, conditions, eligibility and exact
+identities immediately before dispatch. Appending after that prefix preserves the selection;
+inserting, removing, replacing or reordering a prefix member expires it. There is no retry or
+neighbor substitution. Existing topology, accessibility, ownership and mutation-capture limits
+still apply. A mutation during accessibility capture is refused, even if it might be an append.
+The final browser protocol call still has the race limitation described above.
+
+Discovery, persistence and replay keep only the declaration. A discovery over `[A, B]` selects B;
+a fresh replay over `[C, A, B]` selects A with no model calls. As with full collections, this
+selection guarantee alone proves neither arrival nor a later business outcome. Attribute-based
+selected-item receipts keep their stricter whole-scope mutation rules; a tail append can leave
+that separate receipt unconfirmed even though selection dispatches once.
+
+Run `npm run test:prefix-selection` for real Chrome DOM fixtures and the MCP test. Unit tests also
+cover invalid minimums, absent prefix evidence, full-collection compatibility, discovery freeze,
+save/load and independent replay for both forms.
+
 ## Reader ID (#370)
 
 Either collection form accepts an optional `readerId`, a bounded ID (letters, digits, `_ . : -`,
@@ -147,7 +198,7 @@ lists no IDs, so it refuses any declaration with a `readerId`. A host that subcl
 lists the IDs it serves in `readerIds`, and removes the field before delegating to the built-in
 reader. `SelfHealingDriver` forwards `readerIds` from the driver it wraps.
 
-A recognized ID relaxes nothing. Core still checks complete ordered membership, the declared total,
+A recognized ID relaxes nothing. Core still checks the declared full or prefix coverage, ordering, the declared count,
 conditions, the selected action and its eligibility on whatever the reader returns, and the
 dispatch guard is unchanged. A declaration without an ID replays exactly as before.
 

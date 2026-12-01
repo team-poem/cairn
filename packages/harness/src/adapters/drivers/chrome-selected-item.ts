@@ -81,8 +81,7 @@ export async function prepareSelectedItemReceipt(
           state.retain(state.observer.takeRecords());
           const scopes = [saved.root, ...saved.conditions.map(element)];
           const touches = node => scopes.some(scope => scope === node || scope.contains(node) || node.contains?.(scope));
-          if (state.overflow || state.records.some(record => touches(record.target) ||
-              (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes].some(touches)))) return false;
+          if (state.overflow || state.records.some(record => !saved.mutationAllowed(record))) return false;
           // ARIA element-reference properties can change without a mutation record. Repeat
           // the bounded incoming-ownership check at the event, including open shadow owners.
           const trees = [document];

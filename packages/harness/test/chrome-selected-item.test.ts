@@ -42,7 +42,11 @@ function fixture(textAction = false) {
   const all = [root, item, action, condition, destination];
   const queue: unknown[] = [];
   const observedAction = textAction ? { nodeType: 3, isConnected: true, parentElement: action, getRootNode: () => document } : action;
-  const saved = { root, members: [item], actions: [observedAction], conditions: [condition], conditionFacts: [{ disabled: false, value: "active" }] };
+  const touches = (node: Node) => [root, condition].some(scope => scope === node || scope.contains(node) || node.contains(scope));
+  const saved = { root, members: [item], actions: [observedAction], conditions: [condition], conditionFacts: [{ disabled: false, value: "active" }],
+    mutationAllowed: (record: { type: string; target: Node; addedNodes: Node[]; removedNodes: Node[] }) =>
+      !touches(record.target) && !(record.type === "childList" && [...record.addedNodes, ...record.removedNodes].some(touches)) };
+
   const state = { records: [] as unknown[], collections: new Map([["collection:test", saved]]), overflow: false,
     observer: { takeRecords: () => queue.splice(0) }, retain(records: unknown[]) { this.records.push(...records); } };
   const listeners = new Set<(event: unknown) => void>();

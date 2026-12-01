@@ -252,3 +252,48 @@ it("rejects a late collection observation after its execution deadline without d
     vi.useRealTimers();
   }
 });
+
+
+describe("verified prefixes", () => {
+  const declarations: Target[] = [
+    { collection: { root: { role: "list", name: "Results" }, itemRole: "listitem", target: { role: "link" }, order: "dom", index: 1, minCount: 2 } },
+    { collection: { links: { scope: "#feed", member: ":scope > a" }, order: "dom", index: 1, minCount: 2 } },
+  ];
+  const facts = (): CollectionObservation => ({ order: "dom", complete: false, prefixCount: 2, conditions: [],
+    items: ["A", "B"].map((name, position) => ({ position, target: { name, role: "link", ref: name } })) });
+  it.each(declarations)("selects B from explicit incomplete prefix facts: %j", async declaration => {
+    const d = Object.assign(new StubDriver(), { observeCollection: async () => facts(), observeLinkCollection: async () => facts() });
+    expect(await resolveCollectionTarget(d, declaration)).toEqual({ target: { text: "B", role: "link" }, ref: "B" });
+    expect(validateCollectionTarget(declaration)).toEqual(declaration.collection);
+  });
+  it.each([undefined, 0, 1, 3, -1, 1.5, NaN, Infinity])("rejects absent or invalid prefix evidence %s", async prefixCount => {
+    for (const declaration of declarations) {
+      const observation = { ...facts(), prefixCount };
+      const d = Object.assign(new StubDriver(), { observeCollection: async () => observation, observeLinkCollection: async () => observation });
+      await expect(resolveCollectionTarget(d, declaration)).rejects.toMatchObject({ code: "incomplete" });
+    }
+  });
+  it.each([0, 1, -1, 1.5, Infinity])("rejects invalid minCount %s", minCount => {
+    for (const declaration of declarations) expect(() => validateCollectionTarget({ collection: { ...declaration.collection!, minCount } })).toThrow();
+  });
+  it("rejects prefix evidence accessors and gapped positions", async () => {
+    for (const declaration of declarations) {
+      const observation = facts();
+      observation.items[0]!.position = 40;
+      const d = Object.assign(new StubDriver(), { observeCollection: async () => observation, observeLinkCollection: async () => observation });
+      await expect(resolveCollectionTarget(d, declaration)).rejects.toMatchObject({ code: "incomplete" });
+      const getter = vi.fn(() => 2);
+      Object.defineProperty(observation, "prefixCount", { get: getter });
+      await expect(resolveCollectionTarget(d, declaration)).rejects.toMatchObject({ code: "incomplete" });
+      expect(getter).not.toHaveBeenCalled();
+    }
+  });
+  it("rejects mixed count modes and never treats complete as prefix capability", async () => {
+    for (const declaration of declarations) {
+      expect(() => validateCollectionTarget({ collection: { ...declaration.collection!, expectedCount: 2 } })).toThrow();
+      const observation = { ...facts(), complete: true, prefixCount: undefined };
+      const d = Object.assign(new StubDriver(), { observeCollection: async () => observation, observeLinkCollection: async () => observation });
+      await expect(resolveCollectionTarget(d, declaration)).rejects.toMatchObject({ code: "incomplete" });
+    }
+  });
+});

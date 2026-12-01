@@ -122,6 +122,8 @@ interface CollectionScope {
   /** Explicit total supplied by an author/host when the page exposes no positive total.
    * A count mismatch fails closed; absence never implies a visible subset is complete. */
   expectedCount?: number;
+  /** Minimum proven prefix length, exclusive with expectedCount and predicate choice. */
+  minCount?: number;
   conditions?: CollectionCondition[];
 }
 
@@ -141,8 +143,9 @@ export interface LinkCollectionScope {
   links: LinkMembership;
   readerId?: CollectionReaderId;
   order: "dom";
-  /** Required: plain links expose no total, so the host's count is the only completeness proof. */
-  expectedCount: number;
+  /** Exactly one count mode is required at the authoring boundary. */
+  expectedCount?: number;
+  minCount?: number;
   index: number;
   root?: never; itemRole?: never; target?: never; conditions?: never; choice?: never;
 }
@@ -162,6 +165,8 @@ export type CollectionDeclaration = CollectionTarget | LinkCollectionScope;
 export interface CollectionObservation {
   order: "dom";
   complete: boolean;
+  /** Proven contiguous membership starting at zero, with prefix-preserving dispatch guards. */
+  prefixCount?: number;
   items: Array<{ position: number; target?: PageElement; disabled?: boolean;
     /** Measured in the same observation as membership, including ineligible members. */
     choice?: { complete: boolean; key?: string; values?: string[] } }>;

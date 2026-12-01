@@ -102,7 +102,10 @@ export interface Driver {
    * omits this, or an unlisted ID, is refused with `unsupported` and zero clicks, because a driver that
    * predates readerId would silently read its default list. Targets without a `readerId` are unaffected. */
   readonly readerIds?: readonly string[];
-  /** Observe a complete declared collection independently of model selection/truncation.
+  /** Observe a declared collection independently of model selection/truncation.
+   * With minCount, report prefixCount only when the start and contiguous DOM order are proven.
+   * Bind the first minCount members; allow suffix appends but reject any changed prefix before
+   * dispatch. complete alone does not advertise this prefix continuity capability.
    * Each returned ref must reject changed membership/order, control conditions or selected-node
    * state before targeted dispatch. Choice declarations additionally require complete identity
    * and predicate facts for every member; ignoring them cannot authorize dispatch. Never reselect

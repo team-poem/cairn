@@ -576,3 +576,51 @@ test("collection freeze stays declarative, direct legacy dispatch refuses, and m
     expect(actions).toEqual([]);
   });
 });
+
+
+test("a proven prefix permits append and clicks the original second member exactly once", async () => {
+  await withPage(async ({ page, driver, actions }) => {
+    await page.evaluate(`document.querySelectorAll('#results > li').forEach((el, i) => { el.setAttribute('aria-posinset', String(i + 1)); el.setAttribute('aria-setsize', '-1'); })`);
+    const bound = await resolveCollectionTarget(driver, target({ index: 1, expectedCount: undefined, minCount: 2 }));
+    await page.evaluate(`document.querySelector('#results').insertAdjacentHTML('beforeend', '<li data-role="listitem" aria-setsize="-1"><button data-role="button">Open</button></li>')`);
+    await driver.click(bound.target, bound.ref);
+    expect(actions).toEqual(["click:second"]);
+  });
+});
+
+test.each(["prepend", "remove", "replace", "reorder", "remove-and-restore"])("prefix %s refuses before dispatch", async change => {
+  await withPage(async ({ page, driver, actions }) => {
+    await page.evaluate(`document.querySelectorAll('#results > li').forEach((el, i) => { el.setAttribute('aria-posinset', String(i + 1)); el.setAttribute('aria-setsize', '-1'); })`);
+    const bound = await resolveCollectionTarget(driver, target({ index: 1, expectedCount: undefined, minCount: 2 }));
+    await page.evaluate(`(() => {
+      const selector = '#results';
+      const change = ${JSON.stringify(change)};
+      const root = document.querySelector(selector);
+      const first = root.children[0], second = root.children[1];
+      if (change === "prepend") root.prepend(first.cloneNode(true));
+      if (change === "remove") first.remove();
+      if (change === "replace") first.replaceWith(first.cloneNode(true));
+      if (change === "reorder") root.prepend(second);
+      if (change === "remove-and-restore") { first.remove(); root.prepend(first); }
+    })()`);
+    await expect(driver.click(bound.target, bound.ref)).rejects.toThrow();
+    expect(actions).toEqual([]);
+  });
+});
+
+test.each(["window", "unknown-start", "gap", "short"])("prefix coverage refuses %s", async change => {
+  await withPage(async ({ page, driver, actions }) => {
+    await page.evaluate(`document.querySelectorAll('#results > li').forEach((el, i) => { el.setAttribute('aria-posinset', String(i + 1)); el.setAttribute('aria-setsize', '-1'); })`);
+    await page.evaluate(`(() => {
+      const selector = '#results';
+      const change = ${JSON.stringify(change)};
+      const members = [...document.querySelector(selector).children];
+      if (change === "window") members.forEach((member, i) => member.setAttribute("aria-posinset", String(41 + i)));
+      if (change === "unknown-start") members.forEach(member => member.removeAttribute("aria-posinset"));
+      if (change === "gap") members[1].setAttribute("aria-posinset", "3");
+      if (change === "short") members[1].remove();
+    })()`);
+    await expect(resolveCollectionTarget(driver, target({ index: 1, expectedCount: undefined, minCount: 2 }))).rejects.toThrow();
+    expect(actions).toEqual([]);
+  });
+});

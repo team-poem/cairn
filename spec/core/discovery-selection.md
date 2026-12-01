@@ -138,3 +138,9 @@ with no stable path, the member's ID kept out of the trace, later and `done` rea
 unchanged behavior without declarations, uncertain dispatch, incomplete coverage, cancellation and
 budget. `npm run test:discovery-selection` runs discovery and replay against real Chrome/MCP. It
 covers a reordered same-document list, a matching destination and a rejected mismatched destination.
+
+
+A positional declaration may use `minCount` in either collection form. Discovery applies the same
+[verified-prefix checks](collection-selection.md#verified-prefixes-380) as replay and freezes that
+count requirement unchanged. Runtime `prefixCount` evidence and the selected member's name or URL
+are never part of the declaration. A prefix does not authorize a derived total-count assertion.

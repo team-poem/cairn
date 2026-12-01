@@ -7,7 +7,7 @@ position selection. It is exclusive with `text`, `role`, `index`, `nth` and `sel
 Existing targets, model decisions and natural-language discovery keep their old meanings.
 The engine does not infer whether "first result" means a saved resource or today's first item.
 An explicit `choice` instead of `index` has a separate [predicate-selection contract](predicate-selection.md).
-The positional rules below remain unchanged; predicates never become implicit neighbor fallback.
+Predicates still require complete membership; they never become implicit neighbor fallback.
 Use `runScenario`, the CLI replay of a saved Scenario, or browser `runHarness` with a
 `StaticPlanner`. This is not a new interaction verb or a new discovery loop. A host can also
 approve a declaration for one discovery action; see [declared selections](discovery-selection.md).
@@ -51,7 +51,7 @@ condition observations in declaration order. It does not use the model shortlist
 action is represented by a member with no `target`; filtering it out would change the contract.
 Refs are private runtime handles and never persist in the Scenario.
 
-Core validates coverage, ordering, declared total and conditions before selecting an enabled
+Core validates the requested coverage, ordering, declared total and conditions before selecting an enabled
 matching action. The built-in step handler dispatches that exact ref and preserves the original
 declaration in evidence/trace/frozen data. A custom Driver supporting this port promises to
 revalidate collection membership/order, conditions, selected identity and eligibility before
@@ -108,6 +108,44 @@ popup needs a separate continuation contract tying its eventual option to the or
 and prerequisites. Until that is available, the adapter refuses before opening the popup;
 it never commits an unchecked second click. Ordinary non-collection selects are unchanged.
 
+## Verified prefixes (#380)
+
+A positional declaration can use `minCount` instead of `expectedCount` to select from the start
+of a growing collection. It must be a safe integer at least `index + 1`. The fields are exclusive,
+and `choice` cannot use `minCount`. The index remains zero-based DOM order.
+
+```ts
+{ root: { role: "list", name: "Feed" }, itemRole: "listitem", target: { role: "link" },
+  order: "dom", index: 1, minCount: 2 }
+```
+
+For this declaration, the driver must return `prefixCount >= 2`, bounded by `items.length`.
+`prefixCount` means that the reported members begin at the collection's logical start with no
+gaps and that the refs preserve this prefix through dispatch. It is independent of `complete`.
+An old driver returning only `complete: true`, or an incomplete observation without this evidence,
+cannot authorize the new contract. Existing declarations still require complete membership.
+A prefix does not establish a total count, the last member, or predicate-choice coverage.
+
+The Chrome driver requires consecutive `aria-posinset` values beginning at 1 on the first
+`minCount` members. Later members need no position metadata. A missing or
+unknown (`-1`) `aria-setsize` is allowed; positive totals must agree and cover all observed members.
+Contradictory root `aria-rowcount` metadata is refused. An already complete observation also proves
+the start. The driver never infers the start from scroll position or absence of virtualization hints.
+For a metadata-free feed, a host driver can provide its own positive prefix evidence. A window
+whose positions are 41 and 42 cannot qualify, however many DOM rows it contains.
+
+Chrome protects the first `minCount` members and their exact actions, semantics, eligibility,
+root and conditions. It revalidates them before dispatch. Appending after that prefix may proceed;
+inserting, removing, replacing, reordering or mutating a protected member refuses with zero clicks.
+Removal followed by restoration also refuses. Capture must still observe an unchanged mutation
+revision. Full-collection declarations retain their whole-membership guards. There is no retry or
+neighbor substitution. Selected-item evidence uses the same mutation policy for its event receipt.
+
+Discovery and save/load retain `minCount` but never retain `prefixCount`, browser refs or selected
+names. Fresh replay resolves the current index with zero model calls. Given `[A, B]`, index 1 opens
+B; a new run with `[C, A, B]` opens A. Run `npm run test:prefix-selection` for both forms against
+real Chrome/MCP, including append, stale-prefix refusal, discovery, persistence and fresh replay.
+
 ## Reader ID (#370)
 
 Either collection form accepts an optional `readerId`, a bounded ID (letters, digits, `_ . : -`,
@@ -147,7 +185,7 @@ lists no IDs, so it refuses any declaration with a `readerId`. A host that subcl
 lists the IDs it serves in `readerIds`, and removes the field before delegating to the built-in
 reader. `SelfHealingDriver` forwards `readerIds` from the driver it wraps.
 
-A recognized ID relaxes nothing. Core still checks complete ordered membership, the declared total,
+A recognized ID relaxes nothing. Core still checks the declared coverage, ordered membership, the declared total,
 conditions, the selected action and its eligibility on whatever the reader returns, and the
 dispatch guard is unchanged. A declaration without an ID replays exactly as before.
 

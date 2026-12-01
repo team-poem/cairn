@@ -36,9 +36,13 @@ refused, and so is any unexpected field. All selectors are nonblank strings of a
   resolve to the same `href`, such as a card's image link and title link. The member still counts
   once, and the first link in DOM order receives the click. Links with different destinations
   leave the member without an action. Equal URLs in different members are never merged.
-- `expectedCount` is required, and `index` must be below it. Plain links expose no total, so the
-  host's count is the only completeness evidence. It is trusted input: a count that happens to
-  equal a lazily loaded window cannot be detected, as for the role form.
+- Supply exactly one of `expectedCount` or `minCount`. With `expectedCount`, `index` must be below
+  the declared total. This total is trusted input: a count that happens to equal a lazily loaded
+  window cannot be detected, as for the role form.
+- `minCount` must be at least `index + 1` and requires positive `prefixCount` driver evidence.
+  The [verified-prefix contract](collection-selection.md#verified-prefixes-380) applies to links
+  as well as role collections. In Chrome, put consecutive `aria-posinset` values on the declared
+  members; the CSS declaration alone does not establish the logical start.
 
 Predicate `choice` and `conditions` are not supported for links.
 
@@ -74,7 +78,7 @@ a link declaration or a link key.
 | `readLinkArrival()` | nothing | the relation stays unconfirmed |
 
 `observeLinkCollection` returns the same `CollectionObservation` as the role form, one item per
-member. Core checks completeness, the declared count, positions and the selected action, which must
+member. Core checks the requested coverage, the declared count, positions and the selected action, which must
 be a `link` (its name is not checked, because an image link may have none).
 `Driver.observeCollection` receives only the role form (`CollectionTarget`), and
 `clickWithSelectedItemEvidence` and `readResourceKey` receive only attribute keys.

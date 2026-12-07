@@ -36,9 +36,7 @@ it("retains intent evidence from siblings and surplus regions without mutating s
   const rows = [label("First", "same"), label("Sibling", "same"), ...Array.from({ length: 41 }, (_, i) => label(`Card ${i}`, `region-${i}`))];
   const before = JSON.stringify(rows);
   const ranked = rankElements(rows, "first sibling card", 100);
-  expect(ranked).toHaveLength(rows.length);
-  expect(ranked[0]).toBe(rows[0]);
-  expect(ranked.indexOf(rows[1]!)).toBeGreaterThan(ranked.indexOf(rows[40]!));
+  expect(ranked).toEqual(rows);
   expect(JSON.stringify(rows)).toBe(before);
   for (const row of ranked) expect(rows.includes(row)).toBe(true);
 });

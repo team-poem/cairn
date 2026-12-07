@@ -26,6 +26,10 @@ const INTERACTIVE_ROLES = new Set([
  * out on a heavy page, leaving the model unable to see the goal was reached and say done. */
 const EVIDENCE_SLOTS = 5;
 
+function popupFirst(a: PageElement, b: PageElement): number {
+  return Number(b.inActivePopup === true) - Number(a.inActivePopup === true);
+}
+
 /**
  * #15 — rank the snapshot before the cutoff so it keeps what matters on a heavy page: interactive
  * controls first, then intent-relevant names. A flat `slice(0, N)` can drop the one control a flow
@@ -49,7 +53,7 @@ export function selectElements(
   // Allocate measured interaction representatives to the active popup first. A background
   // region cannot exhaust the quota before a portal appended at the end of the snapshot.
   const clickables = visible.filter(e => e.clickable && !INTERACTIVE_ROLES.has(e.role))
-    .sort((a, b) => Number(b.inActivePopup === true) - Number(a.inActivePopup === true));
+    .sort(popupFirst);
   for (const e of clickables) {
     const region = e.clickableRegion ?? e;
     if (regions.has(region) || regions.size >= MAX_PROMOTED_CLICKABLES) continue;
@@ -68,15 +72,24 @@ export function selectElements(
       for (const w of words) if (name.includes(w)) score += 10;
       return { e, score, i, evidence: !interactive && relevant(e) };
     })
-    .sort((a, b) => Number(b.e.inActivePopup === true) - Number(a.e.inActivePopup === true) || b.score - a.score || a.i - b.i); // ranked, original order breaks ties (stable)
+    .sort((a, b) => popupFirst(a.e, b.e) || b.score - a.score || a.i - b.i);
 
-  const cut = scored.slice(0, limit);
+  let cut = scored.slice(0, limit);
   // Reserve only the shortfall: evidence already in the cut counts toward the slots (#339).
   const shortfall = Math.max(0, EVIDENCE_SLOTS - cut.filter((s) => s.evidence).length);
   const missed = scored.slice(limit).filter((s) => s.evidence).slice(0, shortfall);
   // Policy-filtered rows are not hidden by the prompt cap. Evidence swaps preserve cut length.
   const omittedCount = candidates.length - cut.length;
-  const result = (selected: PageElement[]) => ({
+  if (missed.length) {
+    const evicted = new Set<(typeof cut)[number]>();
+    for (let i = cut.length - 1; i >= 0 && evicted.size < missed.length; i--) {
+      if (!cut[i]!.evidence) evicted.add(cut[i]!);
+    }
+    cut = [...cut.filter(s => !evicted.has(s)), ...missed.slice(0, evicted.size)];
+  }
+  // Relevance selects the rows. Present each group's survivors in observation order.
+  const selected = cut.sort((a, b) => popupFirst(a.e, b.e) || a.i - b.i).map(s => s.e);
+  return {
     elements: selected,
     omittedCount,
     ...(diagnostics ? { diagnostics: {
@@ -84,18 +97,7 @@ export function selectElements(
       excluded: { occluded: elements.length - visible.length, clickableRegionOrQuota: visible.length - candidates.length },
       capOmitted: omittedCount,
     } } : {}),
-  });
-  if (!missed.length) return result(cut.map((s) => s.e));
-
-  // Evict the lowest-ranked non-evidence rows to make room, then restore rank order.
-  const evicted = new Set<(typeof cut)[number]>();
-  for (let i = cut.length - 1; i >= 0 && evicted.size < missed.length; i--) {
-    if (!cut[i]!.evidence) evicted.add(cut[i]!);
-  }
-  const selected = [...cut.filter((s) => !evicted.has(s)), ...missed.slice(0, evicted.size)]
-    .sort((a, b) => Number(b.e.inActivePopup === true) - Number(a.e.inActivePopup === true) || b.score - a.score || a.i - b.i)
-    .map((s) => s.e);
-  return result(selected);
+  };
 }
 
 /** Preserve the array-only ranking API; internal renderers also need the cap omission count. */

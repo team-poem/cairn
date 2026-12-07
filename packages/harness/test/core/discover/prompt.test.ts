@@ -25,7 +25,32 @@ describe("rankElements (#15)", () => {
       { role: "button", name: "결제하기" }, // interactive + matches the "결제" token
     ];
     // before P8, `\W` split yielded no Korean tokens, so relevance never broke the tie
-    expect(rankElements(els, "결제 진행", 60)[0]).toEqual({ role: "button", name: "결제하기" });
+    expect(rankElements(els, "결제 진행", 1)).toEqual([els[1]]);
+  });
+});
+
+describe("source order in the selected listing (#381)", () => {
+  const cards = ["A", "B", "C upgrade", "D"].map(name => ({ role: "link", name }));
+
+  it("does not move the third card when the task mentions a PG payment page", async () => {
+    const { renderRankedElements } = await import("../../../src/core/discover/prompt.js");
+    for (const task of ["Open the second card", "Open the second card. A PG payment page may follow."]) {
+      expect(renderRankedElements(cards, task)).toBe("- [link] A\n- [link] B\n- [link] C upgrade\n- [link] D");
+    }
+  });
+
+  it("lets relevance change who fits, not the order of the survivors", () => {
+    expect(rankElements(cards, "Open the second card", 2)).toEqual([cards[0], cards[1]]);
+    expect(rankElements(cards, "Open the second card. PG", 2)).toEqual([cards[0], cards[2]]);
+  });
+
+  it("keeps source order inside the popup and background groups after reserving evidence", () => {
+    const rows = [
+      { role: "link", name: "A" }, { role: "button", name: "X", inActivePopup: true },
+      { role: "StaticText", name: "payment notice" }, { role: "button", name: "PG", inActivePopup: true },
+      { role: "link", name: "pay" }, { role: "link", name: "PG" },
+    ];
+    expect(rankElements(rows, "payment PG", 5)).toEqual([rows[1], rows[3], rows[0], rows[2], rows[5]]);
   });
 });
 

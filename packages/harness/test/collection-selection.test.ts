@@ -252,3 +252,57 @@ it("rejects a late collection observation after its execution deadline without d
     vi.useRealTimers();
   }
 });
+
+
+describe.each(["roles", "links"] as const)("verified %s prefixes (#380)", form => {
+  const prefix = (): Target => ({ collection: form === "roles"
+    ? { root: selection.root, itemRole: "listitem", target: selection.target, order: "dom", index: 1, minCount: 2 }
+    : { links: { scope: "#feed", member: ":scope > a" }, order: "dom", index: 1, minCount: 2 } });
+  const prefixDriver = (facts: CollectionObservation) => {
+    if (form === "links") for (const item of facts.items) if (item.target) item.target.role = "link";
+    return Object.assign(driver(facts), { observeLinkCollection: async () => facts });
+  };
+  it("selects from an explicitly verified incomplete prefix", async () => {
+    const facts = { ...observation(), complete: false, prefixLength: 2, conditions: [] };
+    expect(await resolveCollectionTarget(prefixDriver(facts), prefix())).toMatchObject({ ref: "ref-1" });
+  });
+  it.each([undefined, 0, 1, 3, -1, 1.5, true])("refuses invalid or insufficient prefix evidence %s", async prefixLength => {
+    const facts = { ...observation(), complete: false, prefixLength, conditions: [] };
+    await expect(resolveCollectionTarget(prefixDriver(facts as CollectionObservation), prefix())).rejects.toMatchObject({ code: "incomplete" });
+  });
+  it.each([0, 1, -1, 1.5, Infinity])("rejects minCount %s below the requested position or invalid", minCount => {
+    const authored = prefix();
+    Object.assign(authored.collection!, { minCount });
+    expect(() => validateCollectionTarget(authored)).toThrow(CollectionSelectionError);
+  });
+  it("refuses too few members even when coverage claims a sufficient prefix", async () => {
+    const facts = { ...observation(), complete: false, prefixLength: 2, conditions: [] };
+    facts.items.pop();
+    await expect(resolveCollectionTarget(prefixDriver(facts), prefix())).rejects.toMatchObject({ code: "incomplete" });
+  });
+  it("accepts a full observation with enough members", async () => {
+    expect(await resolveCollectionTarget(prefixDriver({ ...observation(), conditions: [] }), prefix())).toMatchObject({ ref: "ref-1" });
+  });
+  it("refuses drivers with neither observation port", async () => {
+    await expect(resolveCollectionTarget(new StubDriver(), prefix())).rejects.toMatchObject({ code: "unsupported" });
+  });
+  it("rejects a total and minimum together", () => {
+    const authored = prefix();
+    Object.assign(authored.collection!, { expectedCount: 2 });
+    expect(() => validateCollectionTarget(authored)).toThrow(CollectionSelectionError);
+  });
+  it("does not let prefix evidence authorize an ordinary full collection", async () => {
+    const facts = { ...observation(), complete: false, prefixLength: 2 };
+    await expect(resolveCollectionTarget(driver(facts), target())).rejects.toMatchObject({ code: "incomplete" });
+  });
+});
+
+
+it("rejects a minimum on a predicate choice even without a declared total", () => {
+  const authored: Target = { collection: { root: selection.root, itemRole: "listitem", target: selection.target,
+    order: "dom", choice: { version: 1, cardinality: 1, policy: "first-dom", maxReselections: 0,
+      identity: { kind: "attribute", scope: "item", attribute: "data-id" },
+      where: [{ kind: "attribute-equals", scope: "item", attribute: "data-ready", value: "yes" }] } } };
+  Object.assign(authored.collection!, { minCount: 2 });
+  expect(() => validateCollectionTarget(authored)).toThrow("minCount requires a position");
+});

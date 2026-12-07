@@ -2,6 +2,7 @@
 import { CollectionSelectionError, isLinkCollection } from "../../core/collection.js";
 import { extractFirstJsonObject } from "../../core/json.js";
 import type { CollectionDeclaration, CollectionObservation, PageElement } from "../../core/types.js";
+import { PREFIX_MEMBERSHIP_CHANGED, PREFIX_LABELS_CHANGED, labelReferences, prefixSelectorSupported, rememberDetached, suffixPositionConflicts } from "./chrome-prefix.js";
 import { documentTopology } from "./chrome-documents.js";
 import { DOM_FOREGROUND_PROBE } from "./dom-foreground.js";
 import { HOST_ROOT_REGISTRY } from "./host-owned-roots.js";
@@ -12,6 +13,7 @@ interface Row { uid: string; role: string; name: string; collectionUid?: string;
 interface Plan { rows: Row[]; root: number; items: number[]; actions: number[]; conditions: number[] }
 interface Measurement {
   complete?: unknown;
+  prefixLength?: number;
   reason?: unknown;
   items?: Array<{ action?: number; disabled?: boolean; occluded?: boolean; choice?: CollectionObservation["items"][number]["choice"] }>;
   conditions?: CollectionObservation["conditions"];
@@ -61,10 +63,18 @@ export class ChromeCollectionObservation {
     private readonly hostStamp?: string,
   ) { this.key = `collection:${identity}`; }
 
+  private covered(result: Measurement): boolean {
+    return result.complete === true || (this.selection.minCount !== undefined && result.prefixLength === this.selection.minCount);
+  }
+
   get choice() { return this.selection.choice; }
   get links() { return isLinkCollection(this.selection); }
 
   async start(raw: string, candidates: ReadonlyMap<string, PageElement>): Promise<CollectionObservation> {
+    if (isLinkCollection(this.selection) && this.selection.minCount !== undefined &&
+        (!prefixSelectorSupported(this.selection.links.member) || !prefixSelectorSupported(this.selection.links.scope))) {
+      throw new CollectionSelectionError("unsupported", "prefix scope and member selectors require DOM-recorded structural state");
+    }
     const plan = this.plan(raw);
     // The initial AX snapshot follows installation of a fresh guard. Any mutation before
     // measurement leaves that first semantic capture unproven, including external labels.
@@ -75,15 +85,15 @@ export class ChromeCollectionObservation {
       throw new CollectionSelectionError("incomplete", "collection measurement is unavailable");
     }
     const complete = result.complete === true;
-    this.captured = complete;
+    this.captured = this.covered(result);
     return {
-      order: "dom", complete,
+      order: "dom", complete, ...(result.prefixLength !== undefined ? { prefixLength: result.prefixLength } : {}),
       items: result.items.map((item, position) => {
         const row = typeof item.action === "number" && Number.isInteger(item.action) ? plan.rows[item.action] : undefined;
         const target = row && plan.actions.includes(item.action!) ? candidates.get(row.uid) : undefined;
         return { position, ...(typeof item.disabled === "boolean" ? { disabled: item.disabled } : {}),
           ...(this.choice ? { choice: item.choice } : {}),
-          ...(complete && target?.ref ? { target: { ...target, disabled: item.disabled === true || target.disabled === true,
+          ...(this.captured && target?.ref ? { target: { ...target, disabled: item.disabled === true || target.disabled === true,
             ...(typeof item.occluded === "boolean" ? { occluded: item.occluded } : {}) } } : {}) };
       }),
       conditions: result.conditions,
@@ -108,7 +118,7 @@ export class ChromeCollectionObservation {
     const result = await this.measure(this.plan(await this.capture()), before!.revision as number, uid, departure);
     if (result.reason === "no same-tab destination")
       throw new CollectionSelectionError("unsupported", "the selected link has no same-tab document destination");
-    if (result.complete !== true) throw new CollectionSelectionError("stale", "collection membership, state or exact nodes changed");
+    if (!this.covered(result)) throw new CollectionSelectionError("stale", "collection membership, state or exact nodes changed");
     if (departure === undefined) return undefined;
     if (typeof result.destination !== "string") throw new CollectionSelectionError("stale", "collection observation is unavailable");
     return result.destination;
@@ -308,6 +318,22 @@ export class ChromeCollectionObservation {
       let complete = (!anyPosition || totalKnown) && (totalKnown || spec.expectedCount === members.length);
       if (root.hasAttribute('aria-rowcount') && positiveInteger(root.getAttribute('aria-rowcount')) !== members.length) complete = false;
       if (spec.expectedCount !== undefined && spec.expectedCount !== members.length) complete = false;
+      // Positive positions prove the logical start; a visible DOM window alone cannot.
+      // A minimum never supplies that evidence itself, even for host-declared CSS members.
+      const prefixMode = spec.minCount !== undefined;
+      const prefixMembers = prefixMode ? members.slice(0, spec.minCount) : [];
+      const totals = prefixMembers.map(member => member.getAttribute('aria-setsize'));
+      const knownTotals = totals.filter(value => value !== null && value !== '-1').map(positiveInteger);
+      const prefixProven = prefixMode && members.length >= spec.minCount &&
+        members.slice(spec.minCount).every(member => !(${suffixPositionConflicts.toString()})(member.getAttribute('aria-posinset'), spec.minCount)) &&
+        prefixMembers.every((member, index) => positiveInteger(member.getAttribute('aria-posinset')) === index + 1) &&
+        knownTotals.every(total => total !== undefined && total >= members.length && total === knownTotals[0]) &&
+        (!root.hasAttribute('aria-rowcount') || root.getAttribute('aria-rowcount') === '-1' ||
+          positiveInteger(root.getAttribute('aria-rowcount')) >= members.length);
+      if (prefixMode && !prefixProven) return fail('unproven prefix');
+      const prefixLength = prefixProven ? spec.minCount : undefined;
+      // Bind only the verified minimum. Later appends do not participate in its continuity.
+      if (prefixMode) { members = prefixMembers; complete = false; }
       const linkOf = member => {
         const anchors = spec.links.action ? query(member, spec.links.action) : [member];
         if (!anchors) return null;
@@ -331,6 +357,7 @@ export class ChromeCollectionObservation {
         if (action !== undefined && !rendered(element(nodes[action]))) complete = false;
         return { ...(action !== undefined ? {action} : {}), disabled: disabled(member) || (action !== undefined && disabled(element(nodes[action]))) };
       });
+      if (prefixMode && choices.some(choice => choice.action !== undefined && !rendered(element(nodes[choice.action])))) return fail('hidden action');
       const choiceKey = (member, action, declaration, identity = false) => {
         const node = declaration.scope === 'item' ? member : action;
         const value = node?.getAttribute(declaration.attribute);
@@ -357,11 +384,41 @@ export class ChromeCollectionObservation {
         else if (['true','false'].includes(el.getAttribute('aria-checked'))) out.checked = el.getAttribute('aria-checked') === 'true';
         return out;
       });
+      const key = ${JSON.stringify(this.key)}, saved = state.collections?.get(key);
+      const labels = saved?.labels ?? (prefixMode && !spec.links ? (${labelReferences.toString()})(root) : []);
       const protectedNodes = [root, ...conditionNodes.map(element)];
       const contains = (parent, child) => parent === child || parent.contains?.(child);
       const touches = node => protectedNodes.some(protectedNode => contains(protectedNode, node) || contains(node, protectedNode));
-      if (state.records.some(record => touches(record.target) ||
-          (record.type === 'childList' && [...record.addedNodes, ...record.removedNodes].some(touches)))) return fail('mutated collection');
+      if (prefixMode && state.prefixHistoryOverflow) return fail('detached history coverage');
+      const history = state.records.slice(saved?.revision || 0);
+      if (prefixMode && saved && spec.links && (${PREFIX_MEMBERSHIP_CHANGED})(root, members, spec.links, history, state.detachedSnapshots)) return fail('changed prefix history');
+      if (prefixMode && saved && !spec.links && (${PREFIX_LABELS_CHANGED})(root, labels, history, state.detachedSnapshots)) return fail('changed label history');
+      const prefixNodes = [...members, ...conditionNodes.map(element)];
+      const touchesPrefix = node => prefixNodes.some(member => contains(member, node) || contains(node, member));
+      // Replay each parent's sibling history from capture. A removed transient node cannot
+      // tell us its old position through today's DOM; previousSibling records that position.
+      // Clone the captured sets so repeated guards always start from the same observation.
+      const tailChildren = new Map((saved?.tailChildren || []).map(([parent, children]) => [parent, new Set(children)]));
+      const tailRoots = [...tailChildren.values()].flatMap(children => [...children].slice(1));
+      if (history.some(record => {
+        const changed = record.type === 'childList' ? [...record.addedNodes, ...record.removedNodes] : [];
+        const affected = touches(record.target) || changed.some(touches);
+        if (!prefixMode || !affected) return affected;
+        // Totals may grow coherently; current coverage was checked above. They do not
+        // identify members. CSS membership history is checked before this exemption.
+        if (record.type === 'attributes' && record.attributeName === 'aria-setsize' && members.includes(record.target)) return false;
+        if (record.type === 'attributes' && record.attributeName === 'aria-posinset' &&
+            (${suffixPositionConflicts.toString()})(record.oldValue, spec.minCount)) return true;
+        if (prefixNodes.some(node => contains(node, record.target)) || changed.some(touchesPrefix)) return true;
+        // CSS membership history has already been checked. Tail-local edits do not
+        // move the protected nodes; current eligibility and topology were measured above.
+        if (tailRoots.some(node => contains(node, record.target))) return false;
+        const siblings = tailChildren.get(record.target);
+        if (record.type !== 'childList' || !siblings?.has(record.previousSibling)) return true;
+        for (const node of record.removedNodes) siblings.delete(node);
+        for (const node of record.addedNodes) { siblings.add(node); tailRoots.push(node); }
+        return false;
+      })) return fail('mutated collection');
       const actionNodes = choices.map(choice => choice.action === undefined ? null : nodes[choice.action]);
       const actionFacts = (${DOM_FOREGROUND_PROBE})(...actionNodes.map(element));
       choices.forEach((choice, index) => {
@@ -376,9 +433,9 @@ export class ChromeCollectionObservation {
       if (state.overflow || state.records.length !== ${revision} ||
           (registry && registry.status().stamp !== ownership.stamp)) return fail('measurement changed');
       state.collections ??= new Map();
-      const key = ${JSON.stringify(this.key)}, saved = state.collections.get(key);
+      const covered = complete || prefixProven;
       if (selected !== null) {
-        if (!saved || !complete || saved.root !== root || saved.members.length !== members.length ||
+        if (!saved || !covered || saved.root !== root || saved.members.length !== members.length ||
             members.some((node, index) => node !== saved.members[index]) ||
             actionNodes.some((node, index) => node !== saved.actions[index]) ||
             conditionNodes.some((node, index) => node !== saved.conditions[index]) || signature !== saved.signature ||
@@ -400,14 +457,28 @@ export class ChromeCollectionObservation {
           if (link?.tagName !== 'A' || !['', '_self'].includes(target) || link.hasAttribute('download') || !url ||
               !/^https?:$/.test(url.protocol) || url.href === here.href) return fail('no same-tab destination');
           globalThis[Symbol.for(departure)] = true;
-          return {complete, items:choices, conditions, destination:url.href};
+          return {complete, prefixLength, items:choices, conditions, destination:url.href};
         }
-      } else if (complete) {
-        state.collections.set(key, {root, members, actions:actionNodes, conditions:conditionNodes, conditionFacts:conditions, signature,
+      } else if (covered) {
+        // At every ancestor of the last prefix member, retain the boundary child and its
+        // following siblings. This also covers collections whose members live in wrappers.
+        if (prefixMode) {
+          state.detachedSnapshots ??= {batches:new Map(), size:0};
+          state.captureDetached ??= records => {
+            try { (${rememberDetached.toString()})(records, state.detachedSnapshots, document); }
+            catch { state.prefixHistoryOverflow = true; state.detachedSnapshots.batches.clear(); }
+          };
+        }
+        const tailChildren = [];
+        if (prefixMode) for (let child = members.at(-1); child && child !== root; child = child.parentNode) {
+          const parent = child.parentNode, children = [...parent.childNodes];
+          tailChildren.push([parent, children.slice(children.indexOf(child))]);
+        }
+        state.collections.set(key, {root, members, labels, revision:${revision}, tailChildren, actions:actionNodes, conditions:conditionNodes, conditionFacts:conditions, signature,
           ...(spec.choice ? {choice:spec.choice, choiceFacts:choices.map(choice => choice.choice)} : {}),
           nodes:new Map(plan.rows.map((row, index) => [row.uid, nodes[index]]))});
       }
-      return {complete, items:choices, conditions};
+      return {complete, prefixLength, items:choices, conditions};
     }`;
   }
 }

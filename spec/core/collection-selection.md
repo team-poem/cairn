@@ -46,12 +46,12 @@ inputs and are **not** credential placeholders. Do not store credentials or priv
 ## Driver boundary and coverage
 
 `Driver.observeCollection?(selection)` supplies `CollectionObservation`: a complete ordered
-member array, each member's position and optional uniquely bound `PageElement` action, plus
+member array (or an explicitly permitted verified prefix), each member's position and optional uniquely bound `PageElement` action, plus
 condition observations in declaration order. It does not use the model shortlist. A missing
 action is represented by a member with no `target`; filtering it out would change the contract.
 Refs are private runtime handles and never persist in the Scenario.
 
-Core validates coverage, ordering, declared total and conditions before selecting an enabled
+Core validates coverage, ordering, declared total or minimum and conditions before selecting an enabled
 matching action. The built-in step handler dispatches that exact ref and preserves the original
 declaration in evidence/trace/frozen data. A custom Driver supporting this port promises to
 revalidate collection membership/order, conditions, selected identity and eligibility before
@@ -108,6 +108,110 @@ popup needs a separate continuation contract tying its eventual option to the or
 and prerequisites. Until that is available, the adapter refuses before opening the popup;
 it never commits an unchecked second click. Ordinary non-collection selects are unchanged.
 
+## Verified prefixes (#380)
+
+Both collection forms accept `minCount` instead of `expectedCount` for an explicit `index`.
+It must be a safe integer at least `index + 1`; mixing the two counts or combining `minCount`
+with predicate `choice` is invalid. The minimum describes coverage from the logical start,
+not the number of visible rows or the eventual total.
+
+```ts
+const target = {
+  collection: {
+    links: { scope: "#feed", member: ":scope > a[href]" },
+    order: "dom", index: 1, minCount: 2,
+  },
+};
+```
+
+The same `index: 1, minCount: 2` works with `root`, `itemRole` and `target` in the role form.
+`CollectionObservation.prefixLength` is a driver fact: that many initial members have been
+verified from the logical start, in DOM order with no gaps. When `complete` is false, core
+requires an integer `prefixLength >= minCount` and `prefixLength <= items.length`. A complete
+observation can also satisfy a minimum, but it must still contain at least that many members.
+Incomplete observations without this fact never authorize a click. Existing declarations without
+`minCount` still require complete membership. A prefix cannot prove a total-count assertion,
+select the last member, or authorize a predicate choice.
+
+Chrome requires `aria-posinset` values 1 through `minCount` on the initial members. Missing,
+gapped or offset positions refuse selection. `aria-setsize` may be absent or `-1`; any supplied
+positive totals must agree and cover the observed membership. Malformed or contradictory totals
+and `aria-rowcount` are refused. These rules apply to declared CSS members too. The selector or
+the absence of virtualization hints does not prove the logical start. A host whose application
+exposes no such metadata can implement either observation port with its own positive start/order
+facts and the same dispatch guarantees; Chrome does not infer them from scrolling or model output.
+
+Chrome retains the first `minCount` exact members and their actions, and reports `complete: false`
+with `prefixLength: minCount`. It rechecks the start, ordering, conditions, eligibility and exact
+identities immediately before dispatch. Appending after that prefix preserves the selection;
+inserting, removing, replacing or reordering a prefix member expires it. There is no retry or
+neighbor substitution. A temporary insertion before the end of the verified prefix also expires
+selection, even if the inserted node is removed before dispatch. Chrome records the boundary
+child and following siblings at each ancestor of the last prefix member, then checks mutation
+records in occurrence order using their recorded previous sibling. It does not infer a removed
+node's former position from the final DOM. For CSS members, Chrome also reverses mutation
+records on an inert document copy and checks both the declared scope and prefix after each
+record. The scope must still match exactly the captured root, even when an external class
+briefly makes it match a different list. This catches
+transient relational-selector membership changes caused by tail attributes or descendants.
+The live document is never modified by this reconstruction. CSS history is checked only when
+records exist, with bounds of 16,384 copied nodes and 1,000,000 cumulative nodes across checks;
+incomplete reconstruction refuses dispatch. Removed subtrees are snapshotted when the observer
+delivers their records, so edits in later tasks after detachment cannot rewrite the observed
+history. Snapshots belong to observer delivery batches, not just node identities. Reusing a
+node in another task cannot overwrite its earlier detached state; reverse replay restores the
+appropriate batch before undoing its records. Retention across all batches is bounded to
+16,384 node snapshots; exceeding that bound refuses dispatch.
+
+For a role prefix, name evidence records every declared `aria-labelledby` ID, including IDs
+that do not resolve yet. Each reference records its resolved node identity (or absence) and
+its name source: nonempty `aria-label`, or conservative markup/content evidence. A referenced
+node's own `aria-labelledby` does not redirect this reference traversal. Chrome's accessibility
+tree remains the authority for the current accessible name; these facts check continuity, not
+an independent accessible-name implementation.
+
+The same bounded inert history reconstruction checks reference resolution and source facts after
+each mutation. Creating a previously missing label can change fallback naming and expires the
+binding even if the label is removed before dispatch. Adding an unrelated sibling does not change
+those facts. Descendant appends under an explicitly named label do not change its name evidence;
+the collection's separate prefix checks still apply. Content-based labels are conservative: a
+markup change inside them can expire a binding even when the resulting spoken name is unchanged.
+Property-only changes and browser state not represented by DOM records are not reconstructed.
+
+For built-in Chrome prefix selection, scope and member selectors must use DOM-recorded structural
+facts. Supported pseudo-classes are `:scope`, `:root`, `:empty`, `:is`, `:where`, `:not`, `:has`,
+and the first/last/only/nth child and of-type families. Nesting does not exempt a pseudo-class
+from this restriction. Escapes, comments, pseudo-elements and other pseudo-classes are rejected
+with `CollectionSelectionError.code === "unsupported"` before binding a prefix. This is a
+conservative supported subset, not a claim that every rejected selector is unsafe.
+
+HTTP-derived language, focus, URL fragment targets and other browser state are not reproduced
+by the inert history document. For example, `:scope > a:not(:target)` is unsupported with
+`minCount`, even if its current match is exactly the first two cards. A stable host-authored
+class/attribute selector such as `:scope > a.card`, or a custom Driver with positive coverage
+and continuity evidence, is the alternative. `expectedCount` and full-collection declarations
+keep their existing selector contract; a prefix is not permission to assert an unknown total.
+
+Tail attribute and text updates that leave membership unchanged are allowed, while
+current action eligibility, conditions and exact identities are still revalidated. Each guard
+starts from a private copy of the captured sibling sets, so repeated checks retain the same history.
+Coherent `aria-setsize` updates may accompany an append without expiring prefix identities.
+Observed suffix position metadata must not claim a position within the prefix; malformed suffix
+positions are refused too. A suffix position that temporarily claims the prefix also expires
+selection, even if the attribute is restored before dispatch.
+Existing topology, accessibility, ownership and mutation-capture limits still apply. A mutation during accessibility capture is refused, even if it might be an append.
+The final browser protocol call still has the race limitation described above.
+
+Discovery, persistence and replay keep only the declaration. A discovery over `[A, B]` selects B;
+a fresh replay over `[C, A, B]` selects A with no model calls. As with full collections, this
+selection guarantee alone proves neither arrival nor a later business outcome. Attribute-based
+selected-item receipts keep their stricter whole-scope mutation rules; a tail append can leave
+that separate receipt unconfirmed even though selection dispatches once.
+
+Run `npm run test:prefix-selection` for real Chrome DOM fixtures and the MCP test. Unit tests also
+cover invalid minimums, absent prefix evidence, full-collection compatibility, discovery freeze,
+save/load and independent replay for both forms.
+
 ## Reader ID (#370)
 
 Either collection form accepts an optional `readerId`, a bounded ID (letters, digits, `_ . : -`,
@@ -147,7 +251,7 @@ lists no IDs, so it refuses any declaration with a `readerId`. A host that subcl
 lists the IDs it serves in `readerIds`, and removes the field before delegating to the built-in
 reader. `SelfHealingDriver` forwards `readerIds` from the driver it wraps.
 
-A recognized ID relaxes nothing. Core still checks complete ordered membership, the declared total,
+A recognized ID relaxes nothing. Core still checks the declared full or prefix coverage, ordering, the declared count,
 conditions, the selected action and its eligibility on whatever the reader returns, and the
 dispatch guard is unchanged. A declaration without an ID replays exactly as before.
 

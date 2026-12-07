@@ -44,6 +44,7 @@ class PostsDriver extends StubDriver {
   selected?: string;
   saves = true;
   complete = true;
+  prefixLength?: number;
   /** A post's path segment; the label lowercased unless set. */
   paths: Record<string, string> = {};
   api = "https://app/api/posts";
@@ -66,7 +67,7 @@ class PostsDriver extends StubDriver {
   async observeCollection(selection: CollectionTarget): Promise<CollectionObservation> {
     this.calls.push("observeCollection");
     this.beforeObserve?.();
-    return { order: "dom", complete: this.complete, conditions: [], items: this.posts.map((post, position) => {
+    return { order: "dom", complete: this.complete, ...(this.prefixLength !== undefined ? { prefixLength: this.prefixLength } : {}), conditions: [], items: this.posts.map((post, position) => {
       const ref = `ref-${this.calls.length}-${position}`;
       this.refs.set(ref, position);
       return { position, disabled: false, target: { role: "link", name: post, ref, disabled: false, occluded: false },
@@ -356,4 +357,28 @@ describe("declared selections in discovery (#343)", () => {
       .rejects.toMatchObject({ name: "BudgetExceededError" });
     expect(driver.dispatched).toEqual(["Alpha"]);
   });
+});
+
+
+it("preserves a role prefix through discovery, save/load and fresh zero-model replay", async () => {
+  const collection: CollectionTarget = { root: { role: "list", name: "Posts" }, itemRole: "listitem",
+    target: { role: "link" }, order: "dom", index: 1, minCount: 2 };
+  const driver = new PostsDriver(["Alpha", "Bravo"]);
+  driver.complete = false;
+  driver.prefixLength = 2;
+  const { scenario } = await discoverWith(driver, [{ version: 1, id: "prefix", target: { collection },
+    verify: { source: itemKey, destination } }], [use("prefix"), done()]);
+  expect(scenario.truncated).toBeUndefined();
+  expect(driver.dispatched).toEqual(["Bravo"]);
+  const { loaded, raw } = await roundTrip(scenario);
+  expect(loaded.steps[1]).toEqual({ kind: "click", target: { collection } });
+  expect(raw).not.toMatch(/bravo|ref-/i);
+  const replayDriver = new PostsDriver(["Charlie", "Alpha", "Bravo"]);
+  replayDriver.complete = false;
+  replayDriver.prefixLength = 3;
+  const { result } = await runScenario(loaded, { driver: replayDriver, llm: noModel, reporter, judgmentKey: "prefix-v1",
+    selectedItemEvidence: { bindings: bindingsOf(loaded) }, custom: { prefix: selectedItemEquals } });
+  expect(replayDriver.dispatched).toEqual(["Alpha"]);
+  expect(result.verdict.passed).toBe(true);
+  expect(result.usage?.llmCalls).toBe(0);
 });

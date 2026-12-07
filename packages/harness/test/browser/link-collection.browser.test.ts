@@ -14,7 +14,7 @@ const link = (id: string, extra = "") => `<a id="${id}" data-role="link" href="/
 const html = `<div class="grid">${["alpha", "bravo", "charlie"].map(id => link(id)).join("")}</div>
   <nav>${link("nav-home")}</nav>`;
 
-function grid(overrides: Partial<LinkCollectionScope> = {}, links: Partial<LinkMembership> = {}): Target {
+function grid(overrides: Partial<LinkCollectionScope & { minCount?: never }> = {}, links: Partial<LinkMembership> = {}): Target {
   return { collection: { links: { scope: ".grid", member: ":scope > a", ...links }, order: "dom", index: 1, expectedCount: 3, ...overrides } };
 }
 
@@ -313,5 +313,346 @@ test.each([
     expect(await page.evaluate("globalThis.titleWrites")).toBe(0);
     expect(await page.evaluate(`[...document.querySelectorAll('title')].map(el => el.namespaceURI.split('/').pop() + ':' + el.textContent)`))
       .toEqual(expected);
+  });
+});
+
+
+for (const form of ["links", "roles"] as const) {
+  const prefixTarget = (): Target => ({ collection: form === "links"
+    ? { links: { scope: ".grid", member: ":scope > a" }, order: "dom", index: 1, minCount: 2 }
+    : { root: { role: "list", name: "Feed" }, itemRole: "listitem", target: { role: "link" }, order: "dom", index: 1, minCount: 2 } });
+  const feed = (ids: string[]) => `<div class="grid" ${form === "roles" ? 'data-role="list" role="list" aria-label="Feed"' : ""}>` +
+    ids.map((id, index) => form === "links" ? link(id, ` aria-posinset="${index + 1}" aria-setsize="-1"`)
+      : `<div data-role="listitem" role="listitem" aria-posinset="${index + 1}" aria-setsize="-1">${link(id)}</div>`).join("") + "</div>";
+  test(`${form}: appending after a verified prefix clicks B once; fresh replay selects A`, async () => {
+    await withPage(async ({ page, driver, actions }) => {
+      await page.setContent(feed(["alpha", "bravo"]));
+      const bound = await resolveCollectionTarget(driver, prefixTarget());
+      await page.evaluate(`document.querySelector('.grid').insertAdjacentHTML('beforeend', ${JSON.stringify(
+        form === "links" ? link("charlie")
+          : `<div data-role="listitem" role="listitem">${link("charlie")}</div>`)} )`);
+      await driver.click(bound.target, bound.ref);
+      expect(actions).toEqual(["click:bravo"]);
+      await page.setContent(feed(["charlie", "alpha", "bravo"]));
+      await clicked(driver, prefixTarget());
+      expect(actions).toEqual(["click:bravo", "click:alpha"]);
+    });
+  });
+  test(`${form}: reordering C and D after the verified prefix still clicks B once`, async () => {
+    await withPage(async ({ page, driver, actions }) => {
+      await page.setContent(feed(["alpha", "bravo", "charlie", "delta"]));
+      await page.evaluate("document.querySelectorAll('[aria-setsize]').forEach(el => el.setAttribute('aria-setsize', '4'))");
+      const bound = await resolveCollectionTarget(driver, prefixTarget());
+      await page.evaluate(`(() => {
+        const root = document.querySelector('.grid'), c = root.children[2], d = root.children[3];
+        root.insertBefore(d, c);
+        d.setAttribute('aria-posinset', '3');
+        c.setAttribute('aria-posinset', '4');
+      })()`);
+      await driver.click(bound.target, bound.ref);
+      expect(actions).toEqual(["click:bravo"]);
+    });
+  });
+  for (const position of ["tail", "prefix"] as const) {
+    test(`${form}: detached transient ${position} identity changes in a later task`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(["alpha", "bravo"]));
+        const target = prefixTarget();
+        if (target.collection?.links) target.collection.links.member = ':scope > a[href]';
+        const bound = await resolveCollectionTarget(driver, target);
+        await page.evaluate(`(() => {
+          const root = document.querySelector('.grid');
+          root.insertAdjacentHTML('beforeend', ${JSON.stringify(form === "links" ? link("charlie", ' aria-posinset="3"')
+            : `<div data-role="listitem" role="listitem" aria-posinset="3">${link("charlie")}</div>`)});
+          const x = root.lastElementChild.cloneNode(true); globalThis.detachedX = x;
+          x.setAttribute('aria-posinset', '4');
+          root.insertBefore(x, ${JSON.stringify(position)} === 'tail' ? null : root.children[1]);
+          x.remove();
+        })()`);
+        // A separate browser task: document observation no longer covers X.
+        await page.evaluate(`(() => {
+          const x = globalThis.detachedX;
+          for (const el of [x, ...x.querySelectorAll('*')]) for (const name of ['href', 'role', 'data-role', 'aria-posinset', 'id']) el.removeAttribute(name);
+        })()`);
+        if (position === "tail") await driver.click(bound.target, bound.ref);
+        else await expect(driver.click(bound.target, bound.ref)).rejects.toThrow();
+        expect(actions).toEqual(position === "tail" ? ["click:bravo"] : []);
+      });
+    });
+  }
+  for (const change of ["loading", "setsize", "duplicate-initial", "duplicate-later"] as const) {
+    test(`${form}: ${change} preserves only a valid prefix`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(change.startsWith("duplicate") ? ["alpha", "bravo", "charlie"] : ["alpha", "bravo"]));
+        const duplicate = `document.querySelector('.grid').lastElementChild.setAttribute('aria-posinset', '2')`;
+        if (change === "duplicate-initial") {
+          await page.evaluate(duplicate);
+          await expect(clicked(driver, prefixTarget())).rejects.toThrow();
+        } else {
+          if (change === "setsize") await page.evaluate(`[...document.querySelector('.grid').children].forEach(el => el.setAttribute('aria-setsize', '2'))`);
+          const bound = await resolveCollectionTarget(driver, prefixTarget());
+          if (change === "duplicate-later") await page.evaluate(duplicate);
+          else await page.evaluate(`(() => {
+            const root = document.querySelector('.grid');
+            if (${JSON.stringify(change)} === 'loading') root.insertAdjacentHTML('beforeend', '<span id="loading">Loading</span>');
+            const marker = document.querySelector('#loading');
+            const html = ${JSON.stringify(form === "links" ? link("charlie", ' aria-posinset="3" aria-setsize="3"')
+              : `<div data-role="listitem" role="listitem" aria-posinset="3" aria-setsize="3">${link("charlie")}</div>`)};
+            if (marker) { marker.insertAdjacentHTML('beforebegin', html); marker.remove(); }
+            else { root.insertAdjacentHTML('beforeend', html); [...root.children].forEach(el => el.setAttribute('aria-setsize', '3')); }
+          })()`);
+          if (change === "duplicate-later") await expect(driver.click(bound.target, bound.ref)).rejects.toThrow();
+          else await driver.click(bound.target, bound.ref);
+        }
+        expect(actions).toEqual(change.startsWith("duplicate") ? [] : ["click:bravo"]);
+      });
+    });
+  }
+  if (form === "links") for (const change of ["class", "child", "unrelated"] as const) {
+    test(`links: relational membership ${change}`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(["alpha", "bravo", "charlie"]));
+        await page.evaluate(`document.querySelector('.grid').insertAdjacentHTML('afterbegin', ${JSON.stringify(link("extra", ' aria-posinset="1"'))})`);
+        const target = prefixTarget();
+        target.collection!.links!.member = ':scope > a:not(#extra), :scope:has(#charlie.active, #charlie > span) > #extra';
+        const bound = await resolveCollectionTarget(driver, target);
+        await page.evaluate(`(() => {
+          const tail = document.querySelector('#charlie');
+          if (${JSON.stringify(change)} === 'class') { tail.classList.add('active'); tail.classList.remove('active'); }
+          if (${JSON.stringify(change)} === 'child') { const child = document.createElement('span'); tail.append(child); child.remove(); }
+          if (${JSON.stringify(change)} === 'unrelated') tail.setAttribute('data-loaded', 'true');
+        })()`);
+        if (change === "unrelated") await driver.click(bound.target, bound.ref);
+        else await expect(driver.click(bound.target, bound.ref)).rejects.toThrow();
+        expect(actions).toEqual(change === "unrelated" ? ["click:bravo"] : []);
+      });
+    });
+  }
+  for (const update of ["attribute", "text", "both"] as const) {
+    test(`${form}: a tail append followed by ${update} changes clicks B exactly once`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(["alpha", "bravo"]));
+        const bound = await resolveCollectionTarget(driver, prefixTarget());
+        await page.evaluate(`(() => {
+          const root = document.querySelector('.grid');
+          root.insertAdjacentHTML('beforeend', ${JSON.stringify(form === "links" ? link("charlie")
+            : `<div data-role="listitem" role="listitem">${link("charlie")}</div>`)});
+          const tail = root.lastElementChild;
+          if (${JSON.stringify(update)} !== 'text') tail.setAttribute('data-loaded', 'true');
+          if (${JSON.stringify(update)} !== 'attribute') document.querySelector('#charlie').firstChild.data = 'Updated C';
+        })()`);
+        await driver.click(bound.target, bound.ref);
+        expect(actions).toEqual(["click:bravo"]);
+      });
+    });
+  }
+  for (const insertion of ["between", "before", "chain", "tail"] as const) {
+    test(`${form}: transient ${insertion} insertion retains its historical position`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(["alpha", "bravo"]));
+        const bound = await resolveCollectionTarget(driver, prefixTarget());
+        await page.evaluate(`(() => {
+          const root = document.querySelector('.grid'), x = root.firstElementChild.cloneNode(true);
+          const insertion = ${JSON.stringify(insertion)};
+          const next = insertion === 'tail' ? null : insertion === 'before' ? root.firstElementChild : root.lastElementChild;
+          root.insertBefore(x, next);
+          if (insertion === 'chain') {
+            const y = x.cloneNode(true);
+            root.insertBefore(y, x);
+            x.remove(); y.remove();
+          } else x.remove();
+        })()`);
+        if (insertion === "tail") {
+          await driver.click(bound.target, bound.ref);
+          expect(actions).toEqual(["click:bravo"]);
+        } else {
+          let rejected = false;
+          try { await driver.click(bound.target, bound.ref); } catch { rejected = true; }
+          expect(actions).toEqual([]);
+          expect(rejected).toBe(true);
+        }
+      });
+    });
+  }
+  for (const nested of [false, true]) {
+    test(`${form}: existing tail edits and append history with nested=${nested}`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(["alpha", "bravo", "charlie"]));
+        if (nested) await page.evaluate(`(() => {
+          const root = document.querySelector('.grid'), wrapper = document.createElement('section');
+          while (root.firstChild) wrapper.append(root.firstChild);
+          root.append(wrapper);
+        })()`);
+        const declaration = prefixTarget();
+        if (nested && declaration.collection?.links) declaration.collection.links.member = ':scope > section > a';
+        const bound = await resolveCollectionTarget(driver, declaration);
+        await page.evaluate(`(() => {
+          const last = document.querySelector('#charlie');
+          last.setAttribute('data-loaded', 'true'); last.firstChild.data = 'Updated C';
+          const sibling = last.cloneNode(true);
+          last.parentNode.append(sibling);
+          sibling.remove();
+        })()`);
+        await driver.click(bound.target, bound.ref);
+        expect(actions).toEqual(["click:bravo"]);
+      });
+    });
+    test(`${form}: a tail node cannot visit the prefix and return with nested=${nested}`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(["alpha", "bravo", "charlie"]));
+        if (nested) await page.evaluate(`(() => {
+          const root = document.querySelector('.grid'), wrapper = document.createElement('section');
+          while (root.firstChild) wrapper.append(root.firstChild);
+          root.append(wrapper);
+        })()`);
+        const declaration = prefixTarget();
+        if (nested && declaration.collection?.links) declaration.collection.links.member = ':scope > section > a';
+        const bound = await resolveCollectionTarget(driver, declaration);
+        await page.evaluate(`(() => {
+          const root = document.querySelector(${JSON.stringify(nested ? '.grid > section' : '.grid')});
+          const tail = root.lastElementChild;
+          root.insertBefore(tail, root.children[1]); root.append(tail);
+        })()`);
+        let rejected = false;
+        try { await driver.click(bound.target, bound.ref); } catch { rejected = true; }
+        expect(actions).toEqual([]);
+        expect(rejected).toBe(true);
+      });
+    });
+  }
+  for (const mutation of ["insert", "remove", "replace", "reorder", "position", "href"] as const) {
+    test(`${form}: refuses ${mutation} within the prefix without a click`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(["alpha", "bravo"]));
+        const bound = await resolveCollectionTarget(driver, prefixTarget());
+        await page.evaluate(`(() => {
+          const mutation = ${JSON.stringify(mutation)};
+          const root = document.querySelector('.grid'), first = root.children[0], second = root.children[1];
+          if (mutation === "insert") root.prepend(first.cloneNode(true));
+          if (mutation === "remove") first.remove();
+          if (mutation === "replace") first.replaceWith(first.cloneNode(true));
+          if (mutation === "reorder") root.prepend(second);
+          if (mutation === "position") first.setAttribute('aria-posinset', '41');
+          if (mutation === "href") document.querySelector('#bravo').setAttribute('href', '/other');
+        })()`);
+        await expect(driver.click(bound.target, bound.ref)).rejects.toThrow();
+        expect(actions).toEqual([]);
+      });
+    });
+  }
+  for (const coverage of ["window", "missing", "gap", "short"] as const) {
+    test(`${form}: refuses ${coverage} prefix coverage`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        await page.setContent(feed(coverage === "short" ? ["alpha"] : ["alpha", "bravo"]));
+        await page.evaluate(`(() => {
+          const coverage = ${JSON.stringify(coverage)};
+          [...document.querySelector('.grid').children].forEach((member, index) => {
+            if (coverage === "window") member.setAttribute('aria-posinset', String(index + 41));
+            if (coverage === "missing") member.removeAttribute('aria-posinset');
+            if (coverage === "gap") member.setAttribute('aria-posinset', String(index * 2 + 1));
+          });
+        })()`);
+        await expect(clicked(driver, prefixTarget())).rejects.toThrow();
+        expect(actions).toEqual([]);
+      });
+    });
+  }
+}
+
+test("links: refuses history that exceeds the inert-copy bound", async () => {
+  await withPage(async ({ page, driver, actions }) => {
+    await page.setContent(`<div class="grid">${["alpha", "bravo", "charlie"].map((id, i) =>
+      link(id, ` aria-posinset="${i + 1}" aria-setsize="-1"`)).join("")}</div>`);
+    // The collection itself is small. Unrelated text nodes exceed the history bound,
+    // while the existing element-only ownership scan remains within its own bound.
+    await page.evaluate(`document.body.insertAdjacentHTML('beforeend', '<section>' + '<span>x</span>'.repeat(8300) + '</section>')`);
+    const bound = await resolveCollectionTarget(driver, { collection: {
+      links: { scope: ".grid", member: ":scope > a" }, order: "dom", index: 1, minCount: 2,
+    } });
+    await page.evaluate(`document.querySelector('#charlie').setAttribute('data-loaded', 'true')`);
+    await expect(driver.click(bound.target, bound.ref)).rejects.toThrow();
+    expect(actions).toEqual([]);
+  });
+});
+
+for (const state of ["language", "focus", "fragment"] as const) {
+  test(`links: explicitly refuses unproven ${state} selector state before binding`, async () => {
+    await withPage(async ({ page, driver, actions }) => {
+      await page.route('https://example.test/state', route => route.fulfill({
+        contentType: 'text/html', headers: { 'Content-Language': 'en' },
+        body: `<div class="grid"><input><a id="alpha" class="card" data-role="link" href="/a" aria-posinset="1">A</a>
+          <a id="extra" class="extra" data-role="link" href="/x">X</a>
+          <a id="bravo" class="card" data-role="link" href="/b" aria-posinset="2">B</a><span id="flag"></span></div>`,
+      }));
+      await page.goto('https://example.test/state' + (state === "fragment" ? '#extra' : ''));
+      await page.evaluate(`globalThis.nodes = new Map(); globalThis.uids = new WeakMap(); globalThis.nextUid = 0;`);
+      if (state === "focus") await page.locator('input').focus();
+      const selector = state === "fragment" ? ':scope > a:not(:target)' :
+        `:scope > a.card, :scope:${state === "language" ? 'lang(en)' : 'focus-within'}:has(> #flag.active) > a.extra`;
+      expect(await page.locator('.grid').evaluate((root, css) => Array.from(root.querySelectorAll(css)).map(el => el.id), selector)).toEqual(['alpha','bravo']);
+      if (state !== "fragment") {
+        await page.locator('#flag').evaluate(el => el.classList.add('active'));
+        expect(await page.locator('.grid').evaluate((root, css) => Array.from(root.querySelectorAll(css)).map(el => el.id), selector)).toEqual(['alpha','extra','bravo']);
+        await page.locator('#flag').evaluate(el => el.classList.remove('active'));
+      }
+      await expect(resolveCollectionTarget(driver, {collection:{links:{scope:'.grid',member:selector},order:'dom',index:1,minCount:2}}))
+        .rejects.toMatchObject({code:'unsupported'});
+      expect(actions).toEqual([]);
+    });
+  });
+}
+
+test("links: detached signal retains its observed membership effect", async () => {
+  await withPage(async ({ page, driver, actions }) => {
+    await page.setContent(`<div class="grid">${link('extra')}${link('alpha',' aria-posinset="1"')}${link('bravo',' aria-posinset="2"')}</div>`);
+    const bound = await resolveCollectionTarget(driver, {collection:{links:{scope:'.grid',
+      member:':scope > a:not(#extra), :scope:has(> .signal) > #extra'},order:'dom',index:1,minCount:2}});
+    await page.evaluate(`(() => {
+      const root=document.querySelector('.grid'), flag=document.createElement('span');
+      flag.className='signal'; globalThis.detachedSignal=flag; root.append(flag); flag.remove();
+    })()`);
+    await page.evaluate(`globalThis.detachedSignal.removeAttribute('class')`);
+    await expect(driver.click(bound.target,bound.ref)).rejects.toThrow();
+    expect(actions).toEqual([]);
+  });
+});
+
+for (const kind of ['label', 'scope'] as const) {
+  for (const unrelated of [false, true]) {
+    test(`${kind} history with unrelated=${unrelated}`, async () => {
+      await withPage(async ({ page, driver, actions }) => {
+        const group = (id: string, ids: string[]) => kind === 'label'
+          ? `<ul id="${id}" data-role="list" role="list" aria-labelledby="${id}-label">${ids.map((id,i)=>`<li data-role="listitem" aria-posinset="${i+1}">${link(id)}</li>`).join('')}</ul>`
+          : `<div id="${id}">${ids.map((id,i)=>link(id,` aria-posinset="${i+1}"`)).join('')}</div>`;
+        await page.setContent(`<span id="ab-label">Feed</span><span id="cd-label">Other</span><span id="noise">Noise</span><span id="switch"></span>${group('ab',['alpha','bravo'])}${group('cd',['charlie','delta'])}`);
+        const collection: NonNullable<Target['collection']> = kind === 'label' ? {root:{role:'list',name:'Feed'},itemRole:'listitem',target:{role:'link'},order:'dom' as const,index:1,minCount:2}
+          : {links:{scope:'body:not(:has(> #switch.active)) > #ab, body:has(> #switch.active) > #cd',member:':scope > a'},order:'dom' as const,index:1,minCount:2};
+        const bound = await resolveCollectionTarget(driver,{collection});
+        await page.evaluate(`(() => {
+          if (${unrelated}) {document.querySelector('#noise').textContent='Changed';document.querySelector('#noise').className='active';}
+          else if (${JSON.stringify(kind)} === 'label') {document.querySelector('#ab-label').textContent='Other';document.querySelector('#cd-label').textContent='Feed';}
+          else document.querySelector('#switch').className='active';
+        })()`);
+        await page.evaluate(`(() => {
+          if (!${unrelated} && ${JSON.stringify(kind)} === 'label') {document.querySelector('#ab-label').textContent='Feed';document.querySelector('#cd-label').textContent='Other';}
+          else if (!${unrelated}) document.querySelector('#switch').className='';
+        })()`);
+        if (unrelated) await driver.click(bound.target,bound.ref);
+        else await expect(driver.click(bound.target,bound.ref)).rejects.toThrow();
+        expect(actions).toEqual(unrelated?['click:bravo']:[]);
+      });
+    });
+  }
+}
+
+for (const inside of [false, true]) test(`reusing a detached signal with inside=${inside} retains its first removal`, async () => {
+  await withPage(async ({ page, driver, actions }) => {
+    await page.setContent(`<div id="feed">${link('alpha',' aria-posinset="1" class="card"')}${link('extra',' class="extra"')}${link('bravo',' aria-posinset="2" class="card"')}</div>`);
+    const bound=await resolveCollectionTarget(driver,{collection:{links:{scope:'#feed',member:`:scope > a.card, :scope:has(${inside ? '>' : '+'} .signal) > a.extra`},order:'dom',index:1,minCount:2}});
+    await page.evaluate(`globalThis.signal=document.createElement('span');signal.className='signal';document.querySelector('#feed')[${JSON.stringify(inside ? 'append' : 'after')}](signal);`);
+    await page.evaluate(`signal.remove()`);
+    await page.evaluate(`signal.className='';document.querySelector('#feed')[${JSON.stringify(inside ? 'append' : 'after')}](signal);signal.remove();`);
+    await expect(driver.click(bound.target,bound.ref)).rejects.toThrow();
+    expect(actions).toEqual([]);
   });
 });

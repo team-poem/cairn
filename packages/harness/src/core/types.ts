@@ -119,9 +119,6 @@ interface CollectionScope {
   /** Exactly one matching action inside the selected member, excluding nested collections. */
   target: CollectionLocator;
   order: "dom";
-  /** Explicit total supplied by an author/host when the page exposes no positive total.
-   * A count mismatch fails closed; absence never implies a visible subset is complete. */
-  expectedCount?: number;
   conditions?: CollectionCondition[];
 }
 
@@ -137,22 +134,27 @@ export interface LinkMembership {
   /** With `action`: the member's links must all share one href. It counts once; the first link is clicked. */
   group?: "destination";
 }
-export interface LinkCollectionScope {
+export type LinkCollectionScope = {
   links: LinkMembership;
   readerId?: CollectionReaderId;
   order: "dom";
-  /** Required: plain links expose no total, so the host's count is the only completeness proof. */
-  expectedCount: number;
   index: number;
   root?: never; itemRole?: never; target?: never; conditions?: never; choice?: never;
-}
+} & CollectionCount;
+
+/** A verified minimum is positional only and never asserts a total. */
+type CollectionCount =
+  | { /** Exact author/host total, checked against all observed members. */
+      expectedCount: number; minCount?: never }
+  | { /** Minimum verified from the logical start; must be at least index + 1. */
+      minCount: number; expectedCount?: never };
 
 /** A position and an eligible choice are separate persisted contracts. This is the role form, the
  * type `Driver.observeCollection` receives; link declarations reach `Driver.observeLinkCollection`. */
 export type CollectionTarget = CollectionScope & { links?: never } & (
   | { /** Zero-based position among ALL members, not only enabled/matching action candidates. */
-      index: number; choice?: never }
-  | { choice: CollectionChoice; index?: never }
+      index: number; choice?: never } & (CollectionCount | { expectedCount?: never; minCount?: never })
+  | { choice: CollectionChoice; index?: never; expectedCount?: number; minCount?: never }
 );
 /** Either collection form, as a `Target.collection` declares it. */
 export type CollectionDeclaration = CollectionTarget | LinkCollectionScope;
@@ -162,6 +164,9 @@ export type CollectionDeclaration = CollectionTarget | LinkCollectionScope;
 export interface CollectionObservation {
   order: "dom";
   complete: boolean;
+  /** Number of members verified from the logical start, with no gaps in DOM order.
+   * Never inferred from a viewport or from complete:false. Revalidated before dispatch. */
+  prefixLength?: number;
   items: Array<{ position: number; target?: PageElement; disabled?: boolean;
     /** Measured in the same observation as membership, including ineligible members. */
     choice?: { complete: boolean; key?: string; values?: string[] } }>;

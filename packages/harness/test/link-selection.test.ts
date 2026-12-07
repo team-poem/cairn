@@ -28,12 +28,13 @@ class GridDriver extends StubDriver {
   readonly redirects: Record<string, string> = {};
   /** Posts whose link opens a new tab: the destination check refuses them before dispatch. */
   readonly newTab = new Set<string>();
+  prefix = false;
   private readonly refs = new Map<string, string>();
   constructor(public posts: string[]) { super("https://app/posts"); }
   private href(post: string): string { return `https://app/posts/${post.toLowerCase()}`; }
   async observeLinkCollection(selection: LinkCollectionScope): Promise<CollectionObservation> {
     this.observed.push(structuredClone(selection));
-    return { order: "dom", complete: true, conditions: [], items: this.posts.map((post, position) => {
+    return { order: "dom", complete: !this.prefix, ...(this.prefix ? { prefixLength: this.posts.length } : {}), conditions: [], items: this.posts.map((post, position) => {
       const ref = `ref-${this.observed.length}-${position}`;
       this.refs.set(ref, post);
       return { position, disabled: false, target: { role: "link", name: post, ref, disabled: false } };
@@ -172,4 +173,25 @@ describe("declared positional selection over plain links (#343)", () => {
         selections: [selection] })).rejects.toThrow();
     expect(() => validateCollectionTarget({ collection: grid() })).not.toThrow(CollectionSelectionError);
   });
+});
+
+
+it("preserves a link prefix through discovery, save/load and fresh zero-model replay", async () => {
+  const collection: LinkCollectionScope = { links: { scope: ".grid", member: ":scope > a" }, order: "dom", index: 1, minCount: 2 };
+  const driver = new GridDriver(["Alpha", "Bravo"]);
+  driver.prefix = true;
+  const { scenario } = await discoverSecond({ version: 1, id: "prefix", target: { collection }, verify: linkVerify }, driver);
+  expect(scenario.truncated).toBeUndefined();
+  expect(driver.dispatched).toEqual(["Bravo"]);
+  const { loaded, raw } = await roundTrip(scenario);
+  expect(loaded.steps[1]).toEqual({ kind: "click", target: { collection } });
+  expect(raw).not.toMatch(/bravo|ref-/i);
+  const replayDriver = new GridDriver(["Charlie", "Alpha", "Bravo"]);
+  replayDriver.prefix = true;
+  const { result } = await runScenario(loaded, { driver: replayDriver, llm: noModel, reporter, judgmentKey: "prefix-v1",
+    selectedItemEvidence: { bindings: bindingsOf(loaded) }, custom: { prefix: selectedItemEquals } });
+  expect(replayDriver.dispatched).toEqual(["Alpha"]);
+  expect(replayDriver.observed).toEqual([collection]);
+  expect(result.verdict.passed).toBe(true);
+  expect(result.usage?.llmCalls).toBe(0);
 });

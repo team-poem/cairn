@@ -144,14 +144,11 @@ function readerId(value: unknown): CollectionReaderId {
   return value;
 }
 
-function collectionCount(value: Record<string, unknown>): { expectedCount: number; minCount?: never } | { minCount: number; expectedCount?: never } | {} {
-  if (value.minCount !== undefined) {
-    if (value.expectedCount !== undefined || value.choice !== undefined) invalid("minCount requires a position and excludes expectedCount and choice");
-    const minCount = position(value.minCount, "minCount");
-    if (minCount <= position(value.index, "index")) invalid("minCount must cover index + 1");
-    return { minCount };
-  }
-  return value.expectedCount === undefined ? {} : { expectedCount: position(value.expectedCount, "expectedCount") };
+function prefixCount(value: Record<string, unknown>, index: number): number {
+  if (value.expectedCount !== undefined) invalid("minCount cannot be combined with expectedCount");
+  const minCount = position(value.minCount, "minCount");
+  if (minCount <= index) invalid("minCount must exceed the requested index");
+  return minCount;
 }
 
 function linkCollection(raw: unknown): LinkCollectionScope {
@@ -162,8 +159,10 @@ function linkCollection(raw: unknown): LinkCollectionScope {
   if (!member.startsWith(":scope")) invalid("links.member must start with :scope");
   if (links.group !== undefined && (links.group !== "destination" || links.action === undefined))
     invalid("links.group must be destination and requires links.action");
-  const count = collectionCount(value), index = position(value.index, "index");
-  if (!("expectedCount" in count) && !("minCount" in count)) invalid("link collections require expectedCount or minCount");
+  const index = position(value.index, "index");
+  if (value.expectedCount === undefined && value.minCount === undefined) invalid("link collections require expectedCount or minCount");
+  const count = value.minCount !== undefined ? { minCount: prefixCount(value, index) }
+    : { expectedCount: position(value.expectedCount, "expectedCount") };
   if (count.expectedCount !== undefined && index >= count.expectedCount) invalid("index must be below expectedCount");
   return { links: { scope: selector(links.scope, "links.scope"), member,
     ...(links.action !== undefined ? { action: selector(links.action, "links.action") } : {}),
@@ -193,10 +192,13 @@ export function validateCollectionTarget(target: Target): CollectionDeclaration 
   if ((root.role !== "list" || value.itemRole !== "listitem") && (root.role !== "listbox" || value.itemRole !== "option"))
     invalid("root/itemRole must be list/listitem or listbox/option");
   if (("index" in value) === ("choice" in value)) invalid("collection requires exactly one of index or choice");
-  const out: CollectionTarget = { root, itemRole: value.itemRole, target: locator(value.target, "target"),
-    order: "dom", ...("choice" in value ? { choice: choice(value.choice) } : { index: position(value.index, "index") }) };
+  const exact = value.expectedCount === undefined ? {} : { expectedCount: position(value.expectedCount, "expectedCount") };
+  const index = "choice" in value ? undefined : position(value.index, "index");
+  if (value.minCount !== undefined && index === undefined) invalid("minCount requires a positional index");
+  const intent = index === undefined ? { choice: choice(value.choice), ...exact }
+    : value.minCount !== undefined ? { index, minCount: prefixCount(value, index) } : { index, ...exact };
+  const out: CollectionTarget = { root, itemRole: value.itemRole, target: locator(value.target, "target"), order: "dom", ...intent };
   if (value.readerId !== undefined) out.readerId = readerId(value.readerId);
-  Object.assign(out, collectionCount(value));
   if (value.conditions !== undefined) {
     out.conditions = denseArray(value.conditions, "conditions", invalid, 32).map((raw): CollectionCondition => {
       const condition = record(raw, ["control", "value", "checked", "disabled"], "condition");
@@ -247,10 +249,10 @@ export async function resolveCollectionTarget(driver: Driver, target: Target): P
   }
   // Adapter input is separate too: a consumer cannot mutate the expectation while capturing.
   const observed = observedRecord(await (observeCollection as (this: Driver, request: CollectionDeclaration) => Promise<unknown>).call(driver, request),
-    ["complete", "prefixLength", "order", "items", "conditions"], "collection observation");
-  if (typeof observed.complete !== "boolean" || observed.order !== selection.order ||
-      (observed.complete !== true && selection.minCount === undefined))
-    throw new CollectionSelectionError("incomplete", "complete ordered membership was not established");
+    ["complete", "order", "items", "conditions", ...(selection.minCount !== undefined ? ["verifiedPrefixLength"] : [])], "collection observation");
+  if (observed.order !== selection.order || typeof observed.complete !== "boolean" ||
+      (selection.minCount === undefined && !observed.complete))
+    incomplete("complete ordered membership was not established");
   const items = denseArray(observed.items, "members", incomplete).map(raw => {
     const item = observedRecord(raw, selection.choice ? ["position", "target", "disabled", "choice"]
       : ["position", "target", "disabled"], "member");
@@ -263,10 +265,9 @@ export async function resolveCollectionTarget(driver: Driver, target: Target): P
   if (selection.expectedCount !== undefined && items.length !== selection.expectedCount)
     throw new CollectionSelectionError("incomplete", "member count does not match the declared total");
   if (selection.minCount !== undefined) {
-    if (items.length < selection.minCount) incomplete("member count is below the declared minimum");
-    if (observed.complete !== true && (typeof observed.prefixLength !== "number" || !Number.isSafeInteger(observed.prefixLength) ||
-        observed.prefixLength < selection.minCount || observed.prefixLength > items.length))
-      incomplete("a contiguous prefix from the collection start was not established");
+    const length = observed.verifiedPrefixLength;
+    if (typeof length !== "number" || !Number.isSafeInteger(length) || length < selection.minCount || length > items.length)
+      incomplete("the driver did not establish the required prefix from the start");
   }
   const refs = new Set<string>();
   for (let i = 0; i < items.length; i++) {

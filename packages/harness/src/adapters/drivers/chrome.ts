@@ -1108,13 +1108,14 @@ export class ChromeDevToolsDriver implements Driver {
       // Its exact selected ref is revalidated by actionUid and again at dispatch.
       const chosen = declaration.index === undefined ? undefined : result.items[declaration.index];
       const chosenRow = chosen?.target?.ref && boundRows.get(chosen.target.ref);
-      if ((result.complete || result.prefixLength !== undefined) && chosenRow && !chosen.disabled && !chosen.target?.occluded) await observation.validate(chosenRow.uid);
+      const covered = result.complete || result.verifiedPrefixLength !== undefined;
+      if (covered && chosenRow && !chosen.disabled && !chosen.target?.occluded) await observation.validate(chosenRow.uid);
       if (this.observationVersion !== version || await this.selectedPage() !== page) {
         throw new CollectionSelectionError("stale", "collection capture was superseded");
       }
       await this.hostRoots?.assertStamp(stamp);
       if (this.observationVersion !== version) throw new CollectionSelectionError("stale", "collection capture was superseded before publication");
-      if (result.complete || result.prefixLength !== undefined) for (const item of result.items) {
+      if (covered) for (const item of result.items) {
         if (item.target?.ref) {
           this.references.set(item.target.ref, boundRows.get(item.target.ref)!);
           this.collectionObservations.set(item.target.ref, observation);
@@ -1225,11 +1226,10 @@ export class ChromeDevToolsDriver implements Driver {
           return;
         }
         state.records.push(...records);
-        state.captureDetached?.(records);
       };
       state.observer = new MutationObserver(records => state.retain(records));
       state.observer.observe(document, {
-        subtree: true, childList: true, characterData: true, characterDataOldValue: true, attributes: true, attributeOldValue: true,
+        subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true,
       });
       globalThis[key] = state;
       globalThis[Symbol.for(${JSON.stringify(this.regionKey)})] = new WeakMap();

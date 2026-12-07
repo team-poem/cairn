@@ -40,6 +40,7 @@ describe("explicit collection choice declarations", () => {
 
   it.each([
     ["mixed index", (t: any) => { t.collection.index = 0; }],
+    ["prefix count on a predicate", (t: any) => { delete t.collection.expectedCount; t.collection.minCount = 2; }],
     ["undefined index", (t: any) => { t.collection.index = undefined; }],
     ["no selection", (t: any) => { delete t.collection.choice; }],
     ["legacy locator", (t: any) => { t.text = "Add"; }],

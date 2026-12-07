@@ -4,6 +4,7 @@ import { BuiltinStepHandler } from "../src/core/steps.js";
 import { StubDriver } from "./support/doubles.js";
 import type { CollectionObservation, CollectionTarget, Driver, Step, Target } from "../src/index.js";
 import { runHarness } from "../src/core/pipeline.js";
+import { runScenario } from "../src/run.js";
 
 const selection: CollectionTarget = {
   root: { role: "list", name: "Results" }, itemRole: "listitem", target: { role: "button", name: "Open" },
@@ -182,6 +183,72 @@ describe("selection from driver facts", () => {
     await expect(resolveCollectionTarget(driver(facts), authored)).resolves.toMatchObject({ ref: "ref-0" });
     facts.conditions[0]!.disabled = true;
     await expect(resolveCollectionTarget(driver(facts), authored)).rejects.toMatchObject({ code: "condition" });
+  });
+});
+
+describe.each([
+  ["role", { root: { role: "list", name: "Results" }, itemRole: "listitem", target: { role: "link" } }],
+  ["link", { links: { scope: "#results", member: ":scope > a[href]" } }],
+] as const)("%s collections with verified prefix coverage", (_form, scope) => {
+  const prefix = { collection: { ...scope, order: "dom" as const, index: 1, minCount: 2 } };
+  const facts = (): CollectionObservation => ({ order: "dom", complete: false, verifiedPrefixLength: 2, conditions: [],
+    items: ["A", "B"].map((name, position) => ({ position, target: { role: "link", name, ref: `ref-${name}` } })) });
+  const from = (observation: CollectionObservation) => Object.assign(new StubDriver(), {
+    observeCollection: async () => observation, observeLinkCollection: async () => observation,
+  });
+
+  it.each([{ minCount: 1 }, { minCount: -1 }, { minCount: 2.5 }, { minCount: Number.MAX_SAFE_INTEGER + 1 },
+    { minCount: 2, expectedCount: 2 }])("refuses invalid count declarations: %j", fields => {
+    expect(() => validateCollectionTarget({ collection: { ...prefix.collection, ...fields } } as Target))
+      .toThrow(expect.objectContaining({ code: "invalid" }));
+  });
+
+  it.each([
+    ["incomplete without prefix evidence", (o: CollectionObservation) => { delete o.verifiedPrefixLength; }],
+    ["old driver's complete flag alone", (o: CollectionObservation) => { delete o.verifiedPrefixLength; o.complete = true; }],
+    ["proof short of the requested minimum", (o: CollectionObservation) => { o.verifiedPrefixLength = 1; }],
+    ["fewer observed members than claimed", (o: CollectionObservation) => { o.items.pop(); }],
+    ["noninteger proof length", (o: CollectionObservation) => { o.verifiedPrefixLength = 2.5; }],
+    ["wrong order", (o: CollectionObservation) => { Object.assign(o, { order: "visual" }); }],
+    ["gap in reported positions", (o: CollectionObservation) => { o.items[1]!.position = 2; }],
+    ["the same ref for both positions", (o: CollectionObservation) => { o.items[1]!.target!.ref = "ref-A"; }],
+    ["no bound second action", (o: CollectionObservation) => { delete o.items[1]!.target; }],
+  ] as const)("does not click with %s", async (_name, change) => {
+    const observed = facts();
+    change(observed);
+    const d = from(observed), click = vi.spyOn(d, "click");
+    await expect(new BuiltinStepHandler().execute({ kind: "click", target: prefix }, d)).rejects.toBeInstanceOf(CollectionSelectionError);
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it("does not treat the verified length as an exact total", async () => {
+    const exact = { collection: { ...scope, order: "dom" as const, index: 1, expectedCount: 2 } };
+    await expect(resolveCollectionTarget(from(facts()), exact)).rejects.toMatchObject({ code: "incomplete" });
+  });
+
+  it("does not count by model or retry a click when an old driver cannot attest the prefix", async () => {
+    const observed = facts();
+    delete observed.verifiedPrefixLength;
+    observed.complete = true;
+    const d = from(observed), click = vi.spyOn(d, "click");
+    const llm = { id: "unused", complete: vi.fn(async () => '{"action":"done"}') };
+    const { result, healedScenario } = await runScenario({ name: "Open second result",
+      steps: [{ kind: "click", target: prefix }], assertions: [{ kind: "navigated", to: "app/detail" }],
+    }, { driver: d, reporter: { emit: async () => {} }, llm, heal: true });
+    expect(result.verdict.passed).toBe(false);
+    expect(healedScenario).toBeUndefined();
+    expect(click).not.toHaveBeenCalled();
+    expect(llm.complete).not.toHaveBeenCalled();
+  });
+
+  it("requires the entire declared minimum, even when the second action is present", async () => {
+    const target = { collection: { ...prefix.collection, minCount: 3 } };
+    const observed = facts();
+    const d = from(observed);
+    await expect(resolveCollectionTarget(d, target)).rejects.toMatchObject({ code: "incomplete" });
+    observed.items.push({ position: 2 });
+    observed.verifiedPrefixLength = 3;
+    await expect(resolveCollectionTarget(d, target)).resolves.toEqual({ target: { role: "link", text: "B" }, ref: "ref-B" });
   });
 });
 

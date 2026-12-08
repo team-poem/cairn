@@ -119,11 +119,12 @@ interface CollectionScope {
   /** Exactly one matching action inside the selected member, excluding nested collections. */
   target: CollectionLocator;
   order: "dom";
-  /** Explicit total supplied by an author/host when the page exposes no positive total.
-   * A count mismatch fails closed; absence never implies a visible subset is complete. */
-  expectedCount?: number;
   conditions?: CollectionCondition[];
 }
+
+type ExactCount = { expectedCount: number; minCount?: never };
+/** The driver must bind a gap-free prefix from the start, including at least this many members. */
+type PrefixCount = { minCount: number; expectedCount?: never };
 
 /** Host-declared plain links with no accessible collection root (#343). Membership is the
  * host's CSS, never inferred from names, siblings or layout. */
@@ -137,22 +138,20 @@ export interface LinkMembership {
   /** With `action`: the member's links must all share one href. It counts once; the first link is clicked. */
   group?: "destination";
 }
-export interface LinkCollectionScope {
+export type LinkCollectionScope = (ExactCount | PrefixCount) & {
   links: LinkMembership;
   readerId?: CollectionReaderId;
   order: "dom";
-  /** Required: plain links expose no total, so the host's count is the only completeness proof. */
-  expectedCount: number;
   index: number;
   root?: never; itemRole?: never; target?: never; conditions?: never; choice?: never;
-}
+};
 
 /** A position and an eligible choice are separate persisted contracts. This is the role form, the
  * type `Driver.observeCollection` receives; link declarations reach `Driver.observeLinkCollection`. */
 export type CollectionTarget = CollectionScope & { links?: never } & (
   | { /** Zero-based position among ALL members, not only enabled/matching action candidates. */
-      index: number; choice?: never }
-  | { choice: CollectionChoice; index?: never }
+      index: number; choice?: never } & (PrefixCount | { expectedCount?: number; minCount?: never })
+  | { choice: CollectionChoice; index?: never; expectedCount?: number; minCount?: never }
 );
 /** Either collection form, as a `Target.collection` declares it. */
 export type CollectionDeclaration = CollectionTarget | LinkCollectionScope;
@@ -162,6 +161,9 @@ export type CollectionDeclaration = CollectionTarget | LinkCollectionScope;
 export interface CollectionObservation {
   order: "dom";
   complete: boolean;
+  /** Count of consecutive members verified from position zero. For minCount, the exact ref
+   * also guards this prefix and the selected action until dispatch. Not a total. */
+  verifiedPrefixLength?: number;
   items: Array<{ position: number; target?: PageElement; disabled?: boolean;
     /** Measured in the same observation as membership, including ineligible members. */
     choice?: { complete: boolean; key?: string; values?: string[] } }>;

@@ -102,9 +102,12 @@ export interface Driver {
    * omits this, or an unlisted ID, is refused with `unsupported` and zero clicks, because a driver that
    * predates readerId would silently read its default list. Targets without a `readerId` are unaffected. */
   readonly readerIds?: readonly string[];
-  /** Observe a complete declared collection independently of model selection/truncation.
+  /** Observe a declared collection independently of model selection/truncation. Full coverage
+   * is required unless minCount is declared. For minCount, report verifiedPrefixLength only
+   * if position zero and every following position in that prefix are established.
    * Each returned ref must reject changed membership/order, control conditions or selected-node
-   * state before targeted dispatch. Choice declarations additionally require complete identity
+   * state before targeted dispatch. With minCount it is sufficient to guard the required prefix;
+   * additions beyond it do not change the selected position. Choice declarations require complete identity
    * and predicate facts for every member; ignoring them cannot authorize dispatch. Never reselect
    * by name or silently substitute a neighbor.
    * A declared `readerId` selects the host's reader. Core hands it to the driver only when the

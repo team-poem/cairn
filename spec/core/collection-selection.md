@@ -43,9 +43,46 @@ to truncate observations. It must match on each run. Conditions specify exact va
 state or disabled state of independently identified controls; these are nonsecret authoring
 inputs and are **not** credential placeholders. Do not store credentials or private query values.
 
+## Verified prefix of a growing collection (#380)
+
+Use `index: 1, minCount: 2` to select the second member without asserting the total.
+Both collection forms accept this pair. The minimum must be a safe integer greater than the
+zero-based index; it cannot be combined with `expectedCount` or predicate `choice`. It is
+not a way to select the last member or verify a total.
+
+For this declaration the driver must report `verifiedPrefixLength`: the number of consecutive
+members it can identify starting at zero. The core requires at least `minCount` such members,
+in order, with the usual target and condition checks. Neither a visible row count nor a bare
+`complete` flag opts a driver into this dispatch contract. A custom driver can establish the
+start from its own source; its ref must still reject changes to the verified members or selected
+action immediately before dispatch. A driver without that evidence cannot click.
+
+Chrome checks explicit one-based `aria-posinset` values on members of a single observed
+`list/listitem` or `listbox/option` set. The DOM and accessibility tree must agree on the
+first `minCount` members in order. The total may be absent or unknown (`aria-setsize="-1"`).
+If present, size values in the prefix cannot conflict or give a total smaller than the observed
+set. Chrome does not infer positions from scroll offset or read site-specific attributes.
+An observed member beyond the prefix may omit its position, but it cannot claim a position
+already used in the prefix. For example, positions 1, 2, 2 cannot establish the second member.
+It reports only the required prefix, with `complete: false`. The existing topology and
+measurement limits still apply.
+
+Given A and B at positions 1 and 2, an append after B can leave their refs valid. Before
+dispatch Chrome checks the same prefix nodes and actions, conditions and selected action state.
+Adding C in stages or editing or moving cards entirely after B need not invalidate A and B.
+An insertion before B, a removal in the prefix or a same-looking replacement expires the ref; it never retries
+or clicks a neighbor. A later replay observes a new prefix: with [C, A, B] it selects A.
+Run `npm run test:collection-prefix` for the Chrome/MCP click and replay cases.
+
+A final snapshot alone cannot show that a declaration selected a different list and then
+returned to the original one. Prefix mode also checks the intervening DOM mutations. Changes
+to a referenced label can invalidate an earlier binding even if its text or ID was restored.
+An unrelated sibling added outside the named list does not by itself invalidate the binding.
+For link selectors that can depend on other nodes, see [CSS selection history](link-selection.md#css-selection-history).
+
 ## Driver boundary and coverage
 
-`Driver.observeCollection?(selection)` supplies `CollectionObservation`: a complete ordered
+`Driver.observeCollection?(selection)` supplies `CollectionObservation`: by default a complete ordered
 member array, each member's position and optional uniquely bound `PageElement` action, plus
 condition observations in declaration order. It does not use the model shortlist. A missing
 action is represented by a member with no `target`; filtering it out would change the contract.
@@ -147,7 +184,7 @@ lists no IDs, so it refuses any declaration with a `readerId`. A host that subcl
 lists the IDs it serves in `readerIds`, and removes the field before delegating to the built-in
 reader. `SelfHealingDriver` forwards `readerIds` from the driver it wraps.
 
-A recognized ID relaxes nothing. Core still checks complete ordered membership, the declared total,
+A recognized ID relaxes nothing. Core still checks the declared coverage, any exact total,
 conditions, the selected action and its eligibility on whatever the reader returns, and the
 dispatch guard is unchanged. A declaration without an ID replays exactly as before.
 

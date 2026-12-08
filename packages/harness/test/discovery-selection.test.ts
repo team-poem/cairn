@@ -66,7 +66,9 @@ class PostsDriver extends StubDriver {
   async observeCollection(selection: CollectionTarget): Promise<CollectionObservation> {
     this.calls.push("observeCollection");
     this.beforeObserve?.();
-    return { order: "dom", complete: this.complete, conditions: [], items: this.posts.map((post, position) => {
+    const coverage = selection.minCount === undefined ? { complete: this.complete }
+      : { complete: false, verifiedPrefixLength: this.posts.length };
+    return { order: "dom", ...coverage, conditions: [], items: this.posts.map((post, position) => {
       const ref = `ref-${this.calls.length}-${position}`;
       this.refs.set(ref, position);
       return { position, disabled: false, target: { role: "link", name: post, ref, disabled: false, occluded: false },
@@ -129,6 +131,27 @@ function bindingsOf(scenario: Scenario): SelectedItemBinding[] {
 }
 
 describe("declared selections in discovery (#343)", () => {
+  it("preserves the verified prefix through save/load and opens the current second post", async () => {
+    const selection: DiscoverySelection = { version: 1, id: "second-post", target: { collection: {
+      root: { role: "list", name: "Posts" }, itemRole: "listitem", target: { role: "link" }, order: "dom", index: 1, minCount: 2,
+    } }, verify: { source: itemKey, destination } };
+    const driver = new PostsDriver(["Alpha", "Bravo"]);
+    const scenario = await discover("Open the second post", { driver, baseUrl: "https://app/posts",
+      selections: [selection], llm: new Llm([use(selection.id, "open Bravo"), done()]) });
+    expect(scenario.truncated).toBeUndefined();
+    expect(driver.dispatched).toEqual(["Bravo"]);
+
+    const { loaded, raw } = await roundTrip(scenario);
+    expect(loaded.steps[1]).toEqual({ kind: "click", target: selection.target });
+    expect(raw).not.toMatch(/bravo|ref-|verifiedPrefixLength/i);
+    const fresh = new PostsDriver(["Charlie", "Alpha", "Bravo"]);
+    const { result } = await runScenario(loaded, { driver: fresh, llm: noModel, reporter, judgmentKey: "posts-v1",
+      selectedItemEvidence: { bindings: bindingsOf(loaded) }, custom: { [selection.id]: selectedItemEquals } });
+    expect(fresh.dispatched).toEqual(["Alpha"]);
+    expect(result.verdict.passed).toBe(true);
+    expect(result.usage?.llmCalls).toBe(0);
+  });
+
   it("freezes a positional declaration that fresh replay resolves against the current list", async () => {
     const selection: DiscoverySelection = { version: 1, id: "first-post", target: { collection: positional() },
       expect: { role: "heading", text: "Post" }, verify: { source: itemKey, destination } };

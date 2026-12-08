@@ -36,9 +36,16 @@ refused, and so is any unexpected field. All selectors are nonblank strings of a
   resolve to the same `href`, such as a card's image link and title link. The member still counts
   once, and the first link in DOM order receives the click. Links with different destinations
   leave the member without an action. Equal URLs in different members are never merged.
-- `expectedCount` is required, and `index` must be below it. Plain links expose no total, so the
-  host's count is the only completeness evidence. It is trusted input: a count that happens to
-  equal a lazily loaded window cannot be detected, as for the role form.
+- Supply either `expectedCount` (an exact total) or `minCount` (a verified prefix); `index` must
+  be below that count. With an exact total, a wrong host count that happens to equal the size
+  of a lazily loaded window cannot be detected.
+
+For a growing `<ul id="feed">`, declare `links: { scope: "#feed", member: ":scope > li",
+action: "a[href]" }, order: "dom", index: 1, minCount: 2`. The numbered list items establish
+positions; their links receive clicks. A pair of bare links is not a numbered set, even if the
+anchors carry `aria-posinset`. The built-in driver refuses them. See
+[verified prefix](collection-selection.md#verified-prefix-of-a-growing-collection-380) for
+driver evidence and checks at dispatch.
 
 Predicate `choice` and `conditions` are not supported for links.
 
@@ -74,7 +81,7 @@ a link declaration or a link key.
 | `readLinkArrival()` | nothing | the relation stays unconfirmed |
 
 `observeLinkCollection` returns the same `CollectionObservation` as the role form, one item per
-member. Core checks completeness, the declared count, positions and the selected action, which must
+member in the reported range. Core checks the requested coverage, positions and the selected action, which must
 be a `link` (its name is not checked, because an image link may have none).
 `Driver.observeCollection` receives only the role form (`CollectionTarget`), and
 `clickWithSelectedItemEvidence` and `readResourceKey` receive only attribute keys.
@@ -88,8 +95,31 @@ measurement. In the page it resolves `scope`, `member` and `action`, and binds e
 its exact accessibility node. The existing collection guard applies unchanged: the same mutation
 revision as the accessibility capture, host-ownership policy, incoming `aria-owns` checks, and no
 shadow roots, frames or `aria-owns` inside the scope. Each selected link's `href` and `target` are
-part of the measured signature. A changed membership, order, selected node or destination before
+part of the measured signature. A change to the protected membership, order, selected node or destination before
 dispatch expires the selection with no click and no re-resolution.
+
+## CSS selection history
+
+With `minCount`, a scope such as `.active + ul` may change when a sibling changes class,
+even if the two selected list items never move. If the active marker switches from one list
+to another and back, Chrome refuses the earlier binding. A fresh selection while the other
+list is active can select from that list. Changing text in an unrelated sibling does not
+switch either list.
+
+For selectors that can depend on other nodes, the driver checks past matches by reversing
+recorded DOM edits in a detached document. It never reverses edits on the application page.
+Simple local selectors do not require a copy. The check is bounded (32,768 copied nodes,
+524,288 cumulative node-count units across queries); when the driver cannot reconstruct a
+historical match it declines the click. This is evidence about DOM mutations, not a history
+of CSSOM updates, navigation fragments, focus or other browser-only state.
+For example, `.marker:focus + ul` can select a list while its preceding button has focus.
+Appending, editing or removing only text in an unrelated status message cannot move that
+button or its neighboring list. For selectors known not to depend on text, these mutations
+need no detached replay. The final live check still requires the focused scope, prefix and
+bound link. The text exception does not cover an attribute or element change, a changed
+external label, or a rule such as `:empty` that uses text to choose its scope. Mixed edits and
+unrecognized selectors still need history evidence and may be refused. This does not track
+every intermediate focus change.
 
 ## Verifying the destination selected in this run
 

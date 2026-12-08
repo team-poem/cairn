@@ -14,7 +14,7 @@ const link = (id: string, extra = "") => `<a id="${id}" data-role="link" href="/
 const html = `<div class="grid">${["alpha", "bravo", "charlie"].map(id => link(id)).join("")}</div>
   <nav>${link("nav-home")}</nav>`;
 
-function grid(overrides: Partial<LinkCollectionScope> = {}, links: Partial<LinkMembership> = {}): Target {
+function grid(overrides: Partial<Extract<LinkCollectionScope, { expectedCount: number }>> = {}, links: Partial<LinkMembership> = {}): Target {
   return { collection: { links: { scope: ".grid", member: ":scope > a", ...links }, order: "dom", index: 1, expectedCount: 3, ...overrides } };
 }
 

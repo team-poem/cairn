@@ -144,22 +144,31 @@ function readerId(value: unknown): CollectionReaderId {
   return value;
 }
 
+function prefixCount(value: Record<string, unknown>, index: number): number {
+  if (value.expectedCount !== undefined) invalid("minCount cannot be combined with expectedCount");
+  const minCount = position(value.minCount, "minCount");
+  if (minCount <= index) invalid("minCount must exceed the requested index");
+  return minCount;
+}
+
 function linkCollection(raw: unknown): LinkCollectionScope {
-  const value = record(raw, ["links", "readerId", "order", "index", "expectedCount"], "collection");
+  const value = record(raw, ["links", "readerId", "order", "index", "expectedCount", "minCount"], "collection");
   if (value.order !== "dom") invalid("only DOM order is supported");
   const links = record(value.links, ["scope", "member", "action", "group"], "links");
   const member = selector(links.member, "links.member");
   if (!member.startsWith(":scope")) invalid("links.member must start with :scope");
   if (links.group !== undefined && (links.group !== "destination" || links.action === undefined))
     invalid("links.group must be destination and requires links.action");
-  if (value.expectedCount === undefined) invalid("link collections require expectedCount");
-  const index = position(value.index, "index"), expectedCount = position(value.expectedCount, "expectedCount");
-  if (index >= expectedCount) invalid("index must be below expectedCount");
+  const index = position(value.index, "index");
+  if (value.expectedCount === undefined && value.minCount === undefined) invalid("link collections require expectedCount or minCount");
+  const count = value.minCount !== undefined ? { minCount: prefixCount(value, index) }
+    : { expectedCount: position(value.expectedCount, "expectedCount") };
+  if (count.expectedCount !== undefined && index >= count.expectedCount) invalid("index must be below expectedCount");
   return { links: { scope: selector(links.scope, "links.scope"), member,
     ...(links.action !== undefined ? { action: selector(links.action, "links.action") } : {}),
     ...(links.group !== undefined ? { group: "destination" as const } : {}) },
     ...(value.readerId !== undefined ? { readerId: readerId(value.readerId) } : {}),
-    order: "dom", index, expectedCount };
+    order: "dom", index, ...count };
 }
 
 export function isLinkCollection(selection: CollectionDeclaration): selection is LinkCollectionScope {
@@ -175,7 +184,7 @@ export function validateCollectionTarget(target: Target): CollectionDeclaration 
   const outer = record(target, ["collection"], "target");
   const raw = outer.collection;
   if (raw && typeof raw === "object" && "links" in raw) return linkCollection(raw);
-  const value = record(raw, ["root", "readerId", "itemRole", "target", "order", "index", "choice", "expectedCount", "conditions"], "collection");
+  const value = record(raw, ["root", "readerId", "itemRole", "target", "order", "index", "choice", "expectedCount", "minCount", "conditions"], "collection");
   if (value.order !== "dom") invalid("only DOM order is supported");
   if (value.itemRole !== "listitem" && value.itemRole !== "option") invalid("itemRole must be listitem or option");
   const root = locator(value.root, "root");
@@ -183,10 +192,13 @@ export function validateCollectionTarget(target: Target): CollectionDeclaration 
   if ((root.role !== "list" || value.itemRole !== "listitem") && (root.role !== "listbox" || value.itemRole !== "option"))
     invalid("root/itemRole must be list/listitem or listbox/option");
   if (("index" in value) === ("choice" in value)) invalid("collection requires exactly one of index or choice");
-  const out: CollectionTarget = { root, itemRole: value.itemRole, target: locator(value.target, "target"),
-    order: "dom", ...("choice" in value ? { choice: choice(value.choice) } : { index: position(value.index, "index") }) };
+  const exact = value.expectedCount === undefined ? {} : { expectedCount: position(value.expectedCount, "expectedCount") };
+  const index = "choice" in value ? undefined : position(value.index, "index");
+  if (value.minCount !== undefined && index === undefined) invalid("minCount requires a positional index");
+  const intent = index === undefined ? { choice: choice(value.choice), ...exact }
+    : value.minCount !== undefined ? { index, minCount: prefixCount(value, index) } : { index, ...exact };
+  const out: CollectionTarget = { root, itemRole: value.itemRole, target: locator(value.target, "target"), order: "dom", ...intent };
   if (value.readerId !== undefined) out.readerId = readerId(value.readerId);
-  if (value.expectedCount !== undefined) out.expectedCount = position(value.expectedCount, "expectedCount");
   if (value.conditions !== undefined) {
     out.conditions = denseArray(value.conditions, "conditions", invalid, 32).map((raw): CollectionCondition => {
       const condition = record(raw, ["control", "value", "checked", "disabled"], "condition");
@@ -237,9 +249,10 @@ export async function resolveCollectionTarget(driver: Driver, target: Target): P
   }
   // Adapter input is separate too: a consumer cannot mutate the expectation while capturing.
   const observed = observedRecord(await (observeCollection as (this: Driver, request: CollectionDeclaration) => Promise<unknown>).call(driver, request),
-    ["complete", "order", "items", "conditions"], "collection observation");
-  if (observed.complete !== true || observed.order !== selection.order)
-    throw new CollectionSelectionError("incomplete", "complete ordered membership was not established");
+    ["complete", "order", "items", "conditions", ...(selection.minCount !== undefined ? ["verifiedPrefixLength"] : [])], "collection observation");
+  if (observed.order !== selection.order || typeof observed.complete !== "boolean" ||
+      (selection.minCount === undefined && !observed.complete))
+    incomplete("complete ordered membership was not established");
   const items = denseArray(observed.items, "members", incomplete).map(raw => {
     const item = observedRecord(raw, selection.choice ? ["position", "target", "disabled", "choice"]
       : ["position", "target", "disabled"], "member");
@@ -251,6 +264,11 @@ export async function resolveCollectionTarget(driver: Driver, target: Target): P
     .map(raw => observedRecord(raw, ["value", "checked", "disabled"], "control observation"));
   if (selection.expectedCount !== undefined && items.length !== selection.expectedCount)
     throw new CollectionSelectionError("incomplete", "member count does not match the declared total");
+  if (selection.minCount !== undefined) {
+    const length = observed.verifiedPrefixLength;
+    if (typeof length !== "number" || !Number.isSafeInteger(length) || length < selection.minCount || length > items.length)
+      incomplete("the driver did not establish the required prefix from the start");
+  }
   const refs = new Set<string>();
   for (let i = 0; i < items.length; i++) {
     const item = items[i];

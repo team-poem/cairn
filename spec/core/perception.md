@@ -58,6 +58,10 @@ Selection never mutates the source candidates:
    the cut, popup rows included, counts toward the five; only the shortfall is filled from missed
    evidence, replacing only as many non-evidence rows as actually fit. De-nested or over-quota clickable labels can
    still supply intent evidence, without receiving a clickable promotion score.
+5. Present the retained rows in the order supplied to selection (after any consumer
+   `perceive` transformation), with the active-popup group first. Relevance can change
+   which rows fit, but never reorders survivors within a group. A position in a filtered
+   listing is not proof of a position in the full collection.
 
 This makes a trailing portal eligible ahead of background controls while keeping result text
 available. A popup larger than the budget is itself truncated under the same score/tie rules;

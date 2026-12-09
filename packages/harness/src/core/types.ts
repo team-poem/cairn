@@ -156,6 +156,20 @@ export type CollectionTarget = CollectionScope & { links?: never } & (
 /** Either collection form, as a `Target.collection` declares it. */
 export type CollectionDeclaration = CollectionTarget | LinkCollectionScope;
 
+/** Discovery only. The replay declaration always has a resolved, named root. */
+export type PageCollectionTarget = Omit<CollectionScope, "root"> & {
+  root: { role: string; choose: "page" };
+  index: number;
+} & (ExactCount | PrefixCount);
+
+export interface CollectionRootCandidate {
+  /** Driver-local handle bound to this observation and to the root node, not its name. */
+  id: string;
+  name: string;
+  /** One-based position before excluding unnamed or ambiguously named roots. */
+  position: number;
+}
+
 /** Run-local adapter facts. Refs bind both the node and collection/condition continuity.
  * Missing or ambiguous actions retain their member's position with no target. */
 export interface CollectionObservation {

@@ -1,0 +1,32 @@
+{
+  "checkedOn": "2026-12-09",
+  "source": "https://developers.openai.com/api/docs/pricing",
+  "basis": "Standard short-context API list-price estimate",
+  "currency": "USD",
+  "unit": "per 1,000,000 tokens",
+  "shortContextInputLimit": 272000,
+  "assumptions": [
+    "Standard processing is a pricing assumption; the CLI did not report a service tier or dollar cost.",
+    "No Batch, Flex, Fast, Ultrafast, regional-processing uplift, tax or negotiated pricing is applied.",
+    "The recorded cache-read and cache-write shares are priced as observed; this does not predict caching in a separate API run.",
+    "The price list gives a 30-minute and a 12-hour cache-write rate. cacheCreationTokens holds the 30-minute rate; the CLI did not report a retention window."
+  ],
+  "models": {
+    "gpt-6.2-astra": {
+      "contextSource": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "usdPerMillionTokens": { "inputTokens": 8, "cacheReadTokens": 0.4, "cacheCreationTokens": 10, "outputTokens": 40 }
+    },
+    "gpt-6.2-sol": {
+      "contextSource": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "usdPerMillionTokens": { "inputTokens": 2, "cacheReadTokens": 0.1, "cacheCreationTokens": 2.5, "outputTokens": 10 }
+    },
+    "gpt-6.1-terra": {
+      "contextSource": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+      "usdPerMillionTokens": { "inputTokens": 1, "cacheReadTokens": 0.05, "cacheCreationTokens": 1.25, "outputTokens": 5 }
+    },
+    "gpt-6-luna": {
+      "contextSource": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "usdPerMillionTokens": { "inputTokens": 0.1, "cacheReadTokens": 0.01, "cacheCreationTokens": 0.125, "outputTokens": 0.5 }
+    }
+  }
+}

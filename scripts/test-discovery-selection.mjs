@@ -7,12 +7,23 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ChromeDevToolsDriver, discover, loadSkillFile, runScenario, saveSkillFile, selectedItemEquals } from '../packages/harness/dist/index.js';
+import { pageRootFixture } from './discovery-page-roots.mjs';
 
 let ids = ['alpha', 'beta'];
 let wrongDetail = false;
+const roots = pageRootFixture();
 const server = createServer((req, res) => {
   if (req.url === '/favicon.ico') { res.writeHead(204); res.end(); return; }
   res.setHeader('Content-Type', 'text/html');
+  if (req.url === '/intro') {
+    // The first list would be eligible on its own. Never offer a partial sample when
+    // there are too many named roots; the model must still be able to leave this page.
+    const lists = Array.from({ length: 129 }, (_, i) => `<ul aria-label="List ${i}">${i === 0
+      ? '<li><button>Open</button></li><li><button>Open</button></li>' : '<li>Text only</li>'}</ul>`).join('');
+    res.end(`<button onclick="location.href='/roots'">Show lists</button>${lists}`);
+    return;
+  }
+  if (req.url === '/roots') { res.end(roots.html()); return; }
   const open = id => wrongDetail ? 'gamma' : id;
   res.end(`<!doctype html><title>Posts</title>
     <ul aria-label="Posts">${ids.map(id => `<li data-post-id="${id}"><h2>${id}</h2>
@@ -88,6 +99,7 @@ try {
   assert.match(await driver.call('evaluate_script', { function: "() => document.querySelector('#post').dataset.postId ?? null" }), /null/, 'no click may follow an unsupported reader ID');
   await assert.rejects(ChromeDevToolsDriver.prototype.observeCollection.call(driver, selection.target.collection), /readerId/, 'the built-in reader refuses a declared ID');
   console.log(JSON.stringify({ frozenStep: loaded.steps[1], changedFirst: 'beta', mismatchRejected: true, unsupportedReaderRefused: true, replayModelCalls: 0 }, null, 2));
+  await roots.test(driver, new URL('/roots', baseUrl).href, directory, noModel);
 } finally {
   await driver.close();
   server.close();

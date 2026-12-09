@@ -129,6 +129,59 @@ dispatches through the same guarded destination click as replay, so a link repla
 selection fails. Discovery discards the observed destination. A link selection without `verify`
 dispatches as a plain exact-ref click. `version: 1` declarations keep their meaning.
 
+## Choose a named collection on the page (#386)
+
+Use a version 2 declaration when the host knows the member position but can identify the
+collection only after discovery reaches the page:
+
+```ts
+selections: [{ version: 2, id: "second-card", target: { collection: {
+  root: { role: "list", choose: "page" }, itemRole: "listitem", target: { role: "link" },
+  order: "dom", index: 1, minCount: 2,
+} } }]
+```
+
+This form requires an index and either `minCount` or `expectedCount`. Existing `readerId`,
+conditions, `expect` and compatible `verify` declarations keep their meaning. Missing driver
+ports or an unsupported reader ID are rejected before navigation. Plain links and predicate
+choices are not supported in this form.
+
+For a custom `readerId`, list the ID in both `Driver.readerIds` (named replay) and
+`Driver.collectionRootReaderIds` (page discovery). Implement both root ports for that reader:
+inheriting Chrome's built-in ports does not make them understand a custom ID. Version 1 and
+frozen named rules still need only `readerIds`. A declaration without a reader ID needs no ID list.
+
+`Driver.observeCollectionRoots` lists candidates with a driver handle, a unique replay name,
+and their one-based position among observed roots for this reader, **before** filtering. If
+the first list is unnamed, the next list keeps position 2. Never infer a replay name from
+nearby text. Drivers must keep observations for different pending declarations distinct.
+The model sees the name, position and a turn-local token, not the driver handle. No candidates
+on an intermediate page is normal. The model responds with
+`{"action":"click","selection":"second-card","root":"<token>"}`. Missing, stale or mismatched
+tokens run no action and produce a `declared-selection` gate and feedback for the next decision.
+Once the model has seen a nonempty candidate list, discovery drops free-text decision reasons
+and does not freeze model-authored semantic `expect` assertions, even if the declaration is
+never used. Both can repeat unchosen names on a later turn. Mechanical checks still use observed
+evidence and can carry host criterion IDs. Earlier navigation steps keep their intent; a run
+that never shows candidates keeps its usual semantic checks.
+
+A declaration can offer up to 128 roots at once. Driver handles are limited to 256 characters;
+names longer than 512 characters are excluded rather than truncated. Chrome samples a top-level
+document. If more than 128 uniquely named roots qualify for sampling, or the DOM changes during
+sampling, it offers none on that turn; ordinary navigation can still proceed. Within that limit,
+Chrome omits lists whose requested member has no usable action or whose declared control
+conditions do not match. It checks the chosen list again before clicking.
+
+`Driver.observeCollectionAtRoot` measures the named collection against the node bound to the
+chosen handle. Its exact refs must still guard that same unique root at dispatch. A different
+node with the same name during discovery invalidates the selection; no fallback or retry is
+allowed. After a successful click, only the ordinary named collection rule is frozen. A fresh
+replay deliberately accepts a new node with that unique name, even at another position, and
+selects its current member. Candidate lists, observation handles and member details are not
+selection metadata in the scenario or trace.
+Chrome uses the existing [exact-ref dispatch guard](collection-selection.md); the final browser
+check and the input command are separate protocol calls, not an atomic DOM transaction.
+
 ## Verification
 
 `test/discovery-selection.test.ts` covers positional and predicate declarations through discovery,
@@ -140,3 +193,5 @@ with no stable path, the member's ID kept out of the trace, later and `done` rea
 unchanged behavior without declarations, uncertain dispatch, incomplete coverage, cancellation and
 budget. `npm run test:discovery-selection` runs discovery and replay against real Chrome/MCP. It
 covers a reordered same-document list, a matching destination and a rejected mismatched destination.
+For page-chosen roots it also covers navigation through an over-limit page, candidate eligibility,
+root replacement before dispatch, and replay after the chosen list moves.

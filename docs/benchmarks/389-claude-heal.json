@@ -1,0 +1,6146 @@
+{
+  "description": "Generated subset of raw bench/results reports for #230. Absolute paths, stack traces and provider ledger entries are omitted; every kept field has its reported value. `sources` holds the SHA-256 of each original file. A cost run's records carry the hash of the scenario they replayed and the hash of the scenario they saved, so a run after a repair can be matched to the repair it used.",
+  "generatedBy": "docs/benchmarks/230-evidence.mjs distill",
+  "measurements": [
+    {
+      "label": "haiku-pilot",
+      "kind": "cost-comparison",
+      "directory": "heal-pilot-haiku-1",
+      "sources": {
+        "results.json": "530156f57e2cd92c607786faf71b0bb79709427babd89ca32d8a25e1b3dce763",
+        "results.md": "7915991c5730c2bd4c226b79b4d706c2e198692c381888c256a69f9a849b94a7"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "2.1.332 (Claude Code)"
+      },
+      "configHash": "809dfe5934a7c46be08a83ccab78bedb31fb58c0907060eb5ee71271df7c5d70",
+      "startedAt": "2026-12-09T10:24:44.509Z",
+      "finishedAt": "2026-12-09T10:25:42.696Z",
+      "requested": 3,
+      "attempted": 3,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "claude-code",
+          "model": "claude-haiku-5-5",
+          "maxCalls": 40,
+          "maxCostUsd": 1
+        },
+        "runs": 3,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 9,
+        "measuredCostUsd": 0.0034192,
+        "costComplete": true,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "cairn": {
+              "attempted": 3,
+              "models": {
+                "claude-haiku-5-5": {
+                  "costUsd": 0.0034192,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 9,
+                  "inputTokens": 18,
+                  "outputTokens": 1144,
+                  "cacheReadTokens": 6260,
+                  "cacheCreationTokens": 13914
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 8,
+                  "tokens": 19949,
+                  "costUsd": 0.0031377999999999996
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 1387,
+                  "costUsd": 0.0002814000000000002,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": 0
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 1,
+              "repairs": 1,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.0031377999999999996,
+                  "tokens": 19949,
+                  "calls": 8
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.0034192,
+                  "tokens": 21336,
+                  "calls": 1
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.0034192,
+                  "tokens": 21336,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": null,
+          "costMeasured": true,
+          "comparable": false,
+          "comparableNote": "a comparison needs both arms",
+          "runs": 3
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.0031377999999999996,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 8,
+              "inputTokens": 16,
+              "outputTokens": 1130,
+              "cacheReadTokens": 6260,
+              "cacheCreationTokens": 12543
+            }
+          },
+          "scenarioHash": "4162098d31f67eedbd6ef595508e91c9e529598d59fa4ae4cce0ab70f14b2124",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 8,
+            "measuredCalls": 8,
+            "partialCalls": 0,
+            "inputTokens": 16,
+            "outputTokens": 1130,
+            "cacheReadTokens": 6260,
+            "cacheCreationTokens": 12543
+          },
+          "costUsd": 0.0031377999999999996,
+          "measuredCostUsd": 0.0031377999999999996,
+          "elapsedMs": 43676.441917,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.0002814,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 1,
+              "inputTokens": 2,
+              "outputTokens": 14,
+              "cacheReadTokens": 0,
+              "cacheCreationTokens": 1371
+            }
+          },
+          "scenarioHash": "a68221b414a2f0d6bef0046a0ec6a98a9410512fc6fa289c02f972491340015b",
+          "replayedScenarioHash": "4162098d31f67eedbd6ef595508e91c9e529598d59fa4ae4cce0ab70f14b2124",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 2,
+            "outputTokens": 14,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 2,
+            "outputTokens": 14,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 1371
+          },
+          "costUsd": 0.0002814000000000002,
+          "measuredCostUsd": 0.0002814000000000002,
+          "elapsedMs": 9446.495583000004,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "a68221b414a2f0d6bef0046a0ec6a98a9410512fc6fa289c02f972491340015b",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5055.572708,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-1.skill.json",
+          "scenarioHash": "a68221b414a2f0d6bef0046a0ec6a98a9410512fc6fa289c02f972491340015b",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:57258",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-haiku-5-5",
+            "maxCalls": 40,
+            "maxCostUsd": 1,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:57258/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57258/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57258/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57258/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:57258/login"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              }
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57258/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:57258/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57258/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57258/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "4162098d31f67eedbd6ef595508e91c9e529598d59fa4ae4cce0ab70f14b2124",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:57258",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-haiku-5-5",
+            "maxCalls": 40,
+            "maxCostUsd": 1,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:57258/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57258/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57258/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57258/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:57258/login"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              }
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57258/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:57258/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57258/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57258/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "fable",
+      "kind": "cost-comparison",
+      "directory": "heal-claude-fable-5-2-1",
+      "sources": {
+        "results.json": "f566f3e890c56ef58667a59b27669cfe108f66c4f03658f010ef9ccba588c1ad",
+        "results.md": "25df1d03c1e74701c3d68f0743a3f04bfe1b38757c87a045a5055aad4b50117d",
+        "cost-stateful.svg": "e61c4a328de098fe53fde9f4c26531a34c47c6ca2fded7933f7b33596e354dc4"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "2.1.332 (Claude Code)"
+      },
+      "configHash": "0f449900ccd8950bd7ead14ac461308f8df3d235d6172563c234b0746f091095",
+      "startedAt": "2026-12-09T10:37:01.894Z",
+      "finishedAt": "2026-12-09T10:41:37.752Z",
+      "requested": 12,
+      "attempted": 12,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "agent",
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v1",
+          "v1",
+          "v3",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "claude-code",
+          "model": "claude-fable-5-2",
+          "maxCalls": 400,
+          "maxCostUsd": 20
+        },
+        "runs": 6,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 50,
+        "measuredCostUsd": 0.9819017999999999,
+        "costComplete": true,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "agent": {
+              "attempted": 6,
+              "models": {
+                "claude-fable-5-2": {
+                  "costUsd": 0.821542,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 42,
+                  "inputTokens": 84,
+                  "outputTokens": 2273,
+                  "cacheReadTokens": 49590,
+                  "cacheCreationTokens": 45002
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 6,
+                  "passed": 6,
+                  "calls": 42,
+                  "tokens": 96949,
+                  "costUsd": 0.821542
+                },
+                "repair": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null,
+                  "refrozen": 0
+                },
+                "replay": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 6,
+              "runsWithoutCalls": 0,
+              "repairs": 0,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.15272180000000002,
+                  "tokens": 16180,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.2900256,
+                  "tokens": 32310,
+                  "calls": 7
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.4208644000000001,
+                  "tokens": 48449,
+                  "calls": 7
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0.5596322,
+                  "tokens": 64639,
+                  "calls": 7
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0.6911672000000001,
+                  "tokens": 80818,
+                  "calls": 7
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0.821542,
+                  "tokens": 96949,
+                  "calls": 7
+                }
+              ]
+            },
+            "cairn": {
+              "attempted": 6,
+              "models": {
+                "claude-fable-5-2": {
+                  "costUsd": 0.16035979999999997,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 8,
+                  "inputTokens": 16,
+                  "outputTokens": 396,
+                  "cacheReadTokens": 8199,
+                  "cacheCreationTokens": 8922
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 7,
+                  "tokens": 16171,
+                  "costUsd": 0.13824779999999992
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 1362,
+                  "costUsd": 0.02211200000000002,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 4,
+                  "passed": 4,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": 0
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 4,
+              "repairs": 1,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.13824779999999992,
+                  "tokens": 16171,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.13824779999999992,
+                  "tokens": 16171,
+                  "calls": 0
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.13824779999999992,
+                  "tokens": 16171,
+                  "calls": 0
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0.16035979999999994,
+                  "tokens": 17533,
+                  "calls": 1
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0.16035979999999994,
+                  "tokens": 17533,
+                  "calls": 0
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0.16035979999999994,
+                  "tokens": 17533,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": 1,
+          "costMeasured": true,
+          "comparable": true,
+          "comparableNote": null,
+          "runs": 6
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-fable-5-2": {
+              "costUsd": 0.15272180000000002,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 380,
+              "cacheReadTokens": 7289,
+              "cacheCreationTokens": 8497
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 380,
+            "cacheReadTokens": 7289,
+            "cacheCreationTokens": 8497
+          },
+          "costUsd": 0.15272180000000002,
+          "measuredCostUsd": 0.15272180000000002,
+          "elapsedMs": 34357.82575,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-fable-5-2": {
+              "costUsd": 0.1373038,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 370,
+              "cacheReadTokens": 8199,
+              "cacheCreationTokens": 7547
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 370,
+            "cacheReadTokens": 8199,
+            "cacheCreationTokens": 7547
+          },
+          "costUsd": 0.13730379999999998,
+          "measuredCostUsd": 0.13730379999999998,
+          "elapsedMs": 35800.810208,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-fable-5-2": {
+              "costUsd": 0.1308388,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 381,
+              "cacheReadTokens": 8634,
+              "cacheCreationTokens": 7110
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 381,
+            "cacheReadTokens": 8634,
+            "cacheCreationTokens": 7110
+          },
+          "costUsd": 0.1308388000000001,
+          "measuredCostUsd": 0.1308388000000001,
+          "elapsedMs": 34984.896209,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-fable-5-2": {
+              "costUsd": 0.1387678,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 391,
+              "cacheReadTokens": 8199,
+              "cacheCreationTokens": 7586
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 391,
+            "cacheReadTokens": 8199,
+            "cacheCreationTokens": 7586
+          },
+          "costUsd": 0.13876779999999994,
+          "measuredCostUsd": 0.13876779999999994,
+          "elapsedMs": 35765.93445799999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-fable-5-2": {
+              "costUsd": 0.13153499999999999,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 384,
+              "cacheReadTokens": 8635,
+              "cacheCreationTokens": 7146
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 384,
+            "cacheReadTokens": 8635,
+            "cacheCreationTokens": 7146
+          },
+          "costUsd": 0.13153500000000007,
+          "measuredCostUsd": 0.13153500000000007,
+          "elapsedMs": 35320.086500000005,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-fable-5-2": {
+              "costUsd": 0.1303748,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 367,
+              "cacheReadTokens": 8634,
+              "cacheCreationTokens": 7116
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 367,
+            "cacheReadTokens": 8634,
+            "cacheCreationTokens": 7116
+          },
+          "costUsd": 0.1303747999999999,
+          "measuredCostUsd": 0.1303747999999999,
+          "elapsedMs": 34951.03666699998,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-fable-5-2": {
+              "costUsd": 0.13824779999999998,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 382,
+              "cacheReadTokens": 8199,
+              "cacheCreationTokens": 7576
+            }
+          },
+          "scenarioHash": "049e0fa367e185ed305c30c304cd700e64bab2841608ca448f4802e2a3081267",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 382,
+            "cacheReadTokens": 8199,
+            "cacheCreationTokens": 7576
+          },
+          "costUsd": 0.13824779999999992,
+          "measuredCostUsd": 0.13824779999999992,
+          "elapsedMs": 35747.29699999999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "049e0fa367e185ed305c30c304cd700e64bab2841608ca448f4802e2a3081267",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5060.708416999987,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "049e0fa367e185ed305c30c304cd700e64bab2841608ca448f4802e2a3081267",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5061.984916000016,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": {
+            "claude-fable-5-2": {
+              "costUsd": 0.022112,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 1,
+              "inputTokens": 2,
+              "outputTokens": 14,
+              "cacheReadTokens": 0,
+              "cacheCreationTokens": 1346
+            }
+          },
+          "scenarioHash": "92c512d78b257c4821fe7e7b1f94aaa8f7d14bb0a608a99ef988f17f5438a9fc",
+          "replayedScenarioHash": "049e0fa367e185ed305c30c304cd700e64bab2841608ca448f4802e2a3081267",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 2,
+            "outputTokens": 14,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 2,
+            "outputTokens": 14,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 1346
+          },
+          "costUsd": 0.02211200000000002,
+          "measuredCostUsd": 0.02211200000000002,
+          "elapsedMs": 8983.877790999977,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "92c512d78b257c4821fe7e7b1f94aaa8f7d14bb0a608a99ef988f17f5438a9fc",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4881.204041999998,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "92c512d78b257c4821fe7e7b1f94aaa8f7d14bb0a608a99ef988f17f5438a9fc",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4929.1695840000175,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-3.skill.json",
+          "scenarioHash": "92c512d78b257c4821fe7e7b1f94aaa8f7d14bb0a608a99ef988f17f5438a9fc",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:64283",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-fable-5-2",
+            "maxCalls": 400,
+            "maxCostUsd": 20,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:64283/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64283/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64283/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64283/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:64283/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64283/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:64283/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64283/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64283/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "049e0fa367e185ed305c30c304cd700e64bab2841608ca448f4802e2a3081267",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:64283",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-fable-5-2",
+            "maxCalls": 400,
+            "maxCostUsd": 20,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:64283/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64283/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64283/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64283/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:64283/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64283/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:64283/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64283/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64283/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "fable-replay-v1",
+      "kind": "reliability",
+      "directory": "heal-claude-fable-5-2-1-replay-v1",
+      "sources": {
+        "results.json": "3232d5158ca91ca1ae5a81ac402b604058e5109c0d8d4f33c623432e8276dce6",
+        "results.md": "23c35371db83ebe543605609a39cbf5bb62e6f04eb4414044dd117300767c852"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "3e55c8ea97a78110776856ed89692191becfe55cd03564ae174c6b9c486f7527",
+      "startedAt": "2026-12-09T10:41:38.028Z",
+      "finishedAt": "2026-12-09T10:41:42.910Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v1",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 0,
+          "failureRate": 0
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": true,
+          "journey": true,
+          "verdict": true,
+          "proof": {
+            "grade": "work",
+            "discriminating": 4,
+            "vacuous": 0,
+            "work": 3,
+            "arrival": 1,
+            "guards": 2
+          },
+          "failure": null,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "049e0fa367e185ed305c30c304cd700e64bab2841608ca448f4802e2a3081267",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-fable-5-2",
+            "maxCalls": 400,
+            "maxCostUsd": 20,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 4881.576042000001,
+          "error": null,
+          "engineVerdict": {
+            "passed": true,
+            "proof": {
+              "grade": "work",
+              "discriminating": 4,
+              "vacuous": 0,
+              "work": 3,
+              "arrival": 1,
+              "guards": 2
+            }
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "fable-replay-v3",
+      "kind": "reliability",
+      "directory": "heal-claude-fable-5-2-1-replay-v3",
+      "sources": {
+        "results.json": "0665b72670e052fde112ecc79de906bdcd460ab6d755dc96cf689db68279d7a9",
+        "results.md": "188ce161699b426dd047895231f7dbac88b8605479e02fbdfcf50924dc5fe8b3"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "9046f2b7b9a26399c7733ef732cb24aeab6cce37de8a94a8d87020a8df045787",
+      "startedAt": "2026-12-09T10:41:43.254Z",
+      "finishedAt": "2026-12-09T10:41:48.877Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v3",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 1,
+          "failureRate": 1
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": false,
+          "journey": false,
+          "verdict": false,
+          "proof": null,
+          "failure": "script",
+          "oracle": {
+            "complete": false,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 0
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "049e0fa367e185ed305c30c304cd700e64bab2841608ca448f4802e2a3081267",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-fable-5-2",
+            "maxCalls": 400,
+            "maxCostUsd": 20,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5621.925417,
+          "error": null,
+          "engineVerdict": {
+            "passed": false,
+            "detail": "step 6/6 blocked: no element matching {\"text\":\"Place order\",\"role\":\"button\",\"index\":0}",
+            "failure": "script"
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "opus",
+      "kind": "cost-comparison",
+      "directory": "heal-claude-opus-5-5-1",
+      "sources": {
+        "results.json": "a922dc2eaf4aabd61314cc8569e0363b8d0ea04155a3907c16079318af6d6dd1",
+        "results.md": "c38385a25e2d62ab0c345f16fa436868a4ff96c06cac27d3c86db1316a33882b",
+        "cost-stateful.svg": "e9367b8a8a4d095535730dbed21d35f303437826c1f2a6ee1fc51a934ea70dc0"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "2.1.332 (Claude Code)"
+      },
+      "configHash": "aa262453a61f551affff6eae07f9de83a7c4a77d8ea06f2722e2bd6d98143b12",
+      "startedAt": "2026-12-09T10:36:47.191Z",
+      "finishedAt": "2026-12-09T10:41:13.618Z",
+      "requested": 12,
+      "attempted": 12,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "agent",
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v1",
+          "v1",
+          "v3",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "claude-code",
+          "model": "claude-opus-5-5",
+          "maxCalls": 400,
+          "maxCostUsd": 12
+        },
+        "runs": 6,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 50,
+        "measuredCostUsd": 0.48983499999999996,
+        "costComplete": true,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "agent": {
+              "attempted": 6,
+              "models": {
+                "claude-opus-5-5": {
+                  "costUsd": 0.41212420000000005,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 42,
+                  "inputTokens": 84,
+                  "outputTokens": 2250,
+                  "cacheReadTokens": 50021,
+                  "cacheCreationTokens": 44598
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 6,
+                  "passed": 6,
+                  "calls": 42,
+                  "tokens": 96953,
+                  "costUsd": 0.41212419999999994
+                },
+                "repair": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null,
+                  "refrozen": 0
+                },
+                "replay": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 6,
+              "runsWithoutCalls": 0,
+              "repairs": 0,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.07703780000000002,
+                  "tokens": 16166,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.1465776,
+                  "tokens": 32315,
+                  "calls": 7
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.2132644,
+                  "tokens": 48503,
+                  "calls": 7
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0.2794312,
+                  "tokens": 64653,
+                  "calls": 7
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0.34578939999999997,
+                  "tokens": 80791,
+                  "calls": 7
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0.41212419999999994,
+                  "tokens": 96953,
+                  "calls": 7
+                }
+              ]
+            },
+            "cairn": {
+              "attempted": 6,
+              "models": {
+                "claude-opus-5-5": {
+                  "costUsd": 0.0777108,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 8,
+                  "inputTokens": 16,
+                  "outputTokens": 392,
+                  "cacheReadTokens": 8634,
+                  "cacheCreationTokens": 8510
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 7,
+                  "tokens": 16192,
+                  "costUsd": 0.06667080000000003
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 1360,
+                  "costUsd": 0.011039999999999994,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 4,
+                  "passed": 4,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": 0
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 4,
+              "repairs": 1,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.06667080000000003,
+                  "tokens": 16192,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.06667080000000003,
+                  "tokens": 16192,
+                  "calls": 0
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.06667080000000003,
+                  "tokens": 16192,
+                  "calls": 0
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0.07771080000000002,
+                  "tokens": 17552,
+                  "calls": 1
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0.07771080000000002,
+                  "tokens": 17552,
+                  "calls": 0
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0.07771080000000002,
+                  "tokens": 17552,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": 1,
+          "costMeasured": true,
+          "comparable": true,
+          "comparableNote": null,
+          "runs": 6
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-opus-5-5": {
+              "costUsd": 0.07703780000000002,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 385,
+              "cacheReadTokens": 7289,
+              "cacheCreationTokens": 8478
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 385,
+            "cacheReadTokens": 7289,
+            "cacheCreationTokens": 8478
+          },
+          "costUsd": 0.07703780000000002,
+          "measuredCostUsd": 0.07703780000000002,
+          "elapsedMs": 34136.212791,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-opus-5-5": {
+              "costUsd": 0.0695398,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 363,
+              "cacheReadTokens": 8199,
+              "cacheCreationTokens": 7573
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 363,
+            "cacheReadTokens": 8199,
+            "cacheCreationTokens": 7573
+          },
+          "costUsd": 0.06953979999999998,
+          "measuredCostUsd": 0.06953979999999998,
+          "elapsedMs": 33944.879875,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-opus-5-5": {
+              "costUsd": 0.0666868,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 382,
+              "cacheReadTokens": 8634,
+              "cacheCreationTokens": 7158
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 382,
+            "cacheReadTokens": 8634,
+            "cacheCreationTokens": 7158
+          },
+          "costUsd": 0.06668679999999999,
+          "measuredCostUsd": 0.06668679999999999,
+          "elapsedMs": 33708.738874999995,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-opus-5-5": {
+              "costUsd": 0.0661668,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 364,
+              "cacheReadTokens": 8634,
+              "cacheCreationTokens": 7138
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 364,
+            "cacheReadTokens": 8634,
+            "cacheCreationTokens": 7138
+          },
+          "costUsd": 0.0661668,
+          "measuredCostUsd": 0.0661668,
+          "elapsedMs": 33758.69095800001,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-opus-5-5": {
+              "costUsd": 0.0663582,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 386,
+              "cacheReadTokens": 8631,
+              "cacheCreationTokens": 7107
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 386,
+            "cacheReadTokens": 8631,
+            "cacheCreationTokens": 7107
+          },
+          "costUsd": 0.06635819999999998,
+          "measuredCostUsd": 0.06635819999999998,
+          "elapsedMs": 34282.878874999995,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-opus-5-5": {
+              "costUsd": 0.0663348,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 370,
+              "cacheReadTokens": 8634,
+              "cacheCreationTokens": 7144
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 370,
+            "cacheReadTokens": 8634,
+            "cacheCreationTokens": 7144
+          },
+          "costUsd": 0.06633479999999997,
+          "measuredCostUsd": 0.06633479999999997,
+          "elapsedMs": 34420.142500000016,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-opus-5-5": {
+              "costUsd": 0.0666708,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 378,
+              "cacheReadTokens": 8634,
+              "cacheCreationTokens": 7166
+            }
+          },
+          "scenarioHash": "845f284c6635b066c96b764166e0594ddcbaf163698403236c63c084056163c9",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 378,
+            "cacheReadTokens": 8634,
+            "cacheCreationTokens": 7166
+          },
+          "costUsd": 0.06667080000000003,
+          "measuredCostUsd": 0.06667080000000003,
+          "elapsedMs": 33903.539959000016,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "845f284c6635b066c96b764166e0594ddcbaf163698403236c63c084056163c9",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5080.051459000009,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "845f284c6635b066c96b764166e0594ddcbaf163698403236c63c084056163c9",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4808.182625000016,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": {
+            "claude-opus-5-5": {
+              "costUsd": 0.01104,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 1,
+              "inputTokens": 2,
+              "outputTokens": 14,
+              "cacheReadTokens": 0,
+              "cacheCreationTokens": 1344
+            }
+          },
+          "scenarioHash": "cf8feb778c744b6390639d8e85c88d048a54311863fed212972d06f0a8d59a7a",
+          "replayedScenarioHash": "845f284c6635b066c96b764166e0594ddcbaf163698403236c63c084056163c9",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 2,
+            "outputTokens": 14,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 2,
+            "outputTokens": 14,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 1344
+          },
+          "costUsd": 0.011039999999999994,
+          "measuredCostUsd": 0.011039999999999994,
+          "elapsedMs": 8580.123458000016,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "cf8feb778c744b6390639d8e85c88d048a54311863fed212972d06f0a8d59a7a",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4811.051875000005,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "cf8feb778c744b6390639d8e85c88d048a54311863fed212972d06f0a8d59a7a",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4977.742166999989,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-3.skill.json",
+          "scenarioHash": "cf8feb778c744b6390639d8e85c88d048a54311863fed212972d06f0a8d59a7a",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:64138",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-opus-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 12,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:64138/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64138/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64138/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64138/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:64138/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64138/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:64138/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64138/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64138/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "845f284c6635b066c96b764166e0594ddcbaf163698403236c63c084056163c9",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:64138",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-opus-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 12,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:64138/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64138/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64138/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64138/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:64138/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64138/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:64138/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64138/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64138/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "opus-replay-v1",
+      "kind": "reliability",
+      "directory": "heal-claude-opus-5-5-1-replay-v1",
+      "sources": {
+        "results.json": "a6114c6de9e801d2809cca7490be6d2a9e7449cf26c4ac2c2412425304ab9794",
+        "results.md": "b63b41ec221ea4209694c70bf2b84775a1583cbd14e8c08948e7a5e5d0bac51f"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "8413cebc354aba18b548a570469100996778da178e704913ceb54509a284f819",
+      "startedAt": "2026-12-09T10:41:13.988Z",
+      "finishedAt": "2026-12-09T10:41:18.946Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v1",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 0,
+          "failureRate": 0
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": true,
+          "journey": true,
+          "verdict": true,
+          "proof": {
+            "grade": "work",
+            "discriminating": 4,
+            "vacuous": 0,
+            "work": 3,
+            "arrival": 1,
+            "guards": 2
+          },
+          "failure": null,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "845f284c6635b066c96b764166e0594ddcbaf163698403236c63c084056163c9",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-opus-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 12,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 4958.029625,
+          "error": null,
+          "engineVerdict": {
+            "passed": true,
+            "proof": {
+              "grade": "work",
+              "discriminating": 4,
+              "vacuous": 0,
+              "work": 3,
+              "arrival": 1,
+              "guards": 2
+            }
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "opus-replay-v3",
+      "kind": "reliability",
+      "directory": "heal-claude-opus-5-5-1-replay-v3",
+      "sources": {
+        "results.json": "1a2652eceec0a5f55cf5f8d0992a076dfbb96f57967eef2c75e5ba8415ae6712",
+        "results.md": "2d75392ee96e05150d996e06b5b0aff59cfad86fe403f52c64892ccf25454dd1"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "19e9f87b63bbe7695bc8752e6ab9ddb2f2e24d02aaa992ccc75b0805e88a08c6",
+      "startedAt": "2026-12-09T10:41:19.272Z",
+      "finishedAt": "2026-12-09T10:41:24.892Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v3",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 1,
+          "failureRate": 1
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": false,
+          "journey": false,
+          "verdict": false,
+          "proof": null,
+          "failure": "script",
+          "oracle": {
+            "complete": false,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 0
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "845f284c6635b066c96b764166e0594ddcbaf163698403236c63c084056163c9",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-opus-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 12,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5619.028083,
+          "error": null,
+          "engineVerdict": {
+            "passed": false,
+            "detail": "step 6/6 blocked: no element matching {\"text\":\"Place order\",\"role\":\"button\",\"index\":0}",
+            "failure": "script"
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "sonnet",
+      "kind": "cost-comparison",
+      "directory": "heal-claude-sonnet-5-5-1",
+      "sources": {
+        "results.json": "804bdb0665169082b6a2fa787e56845ca5cd0f98908d392cc09f8a6d4a4de491",
+        "results.md": "db9672b9ce0732f99588e84deee232730a2bd834d79bd2bda65e4752000ffedd",
+        "cost-stateful.svg": "394d3bf7e4b03e8262c883efd6f9e04f8afeceebf3801428683380903a7e0314"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "2.1.332 (Claude Code)"
+      },
+      "configHash": "be70dce70a92b2b16d9747c471aee2617b7ada6de86451b9232f8725457226b2",
+      "startedAt": "2026-12-09T10:51:10.116Z",
+      "finishedAt": "2026-12-09T10:55:40.129Z",
+      "requested": 12,
+      "attempted": 12,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "agent",
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v1",
+          "v1",
+          "v3",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "claude-code",
+          "model": "claude-sonnet-5-5",
+          "maxCalls": 400,
+          "maxCostUsd": 6
+        },
+        "runs": 6,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 50,
+        "measuredCostUsd": 0.2429037,
+        "costComplete": true,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "agent": {
+              "attempted": 6,
+              "models": {
+                "claude-sonnet-5-5": {
+                  "costUsd": 0.20430819999999997,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 42,
+                  "inputTokens": 84,
+                  "outputTokens": 2137,
+                  "cacheReadTokens": 50022,
+                  "cacheCreationTokens": 44442
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 6,
+                  "passed": 6,
+                  "calls": 42,
+                  "tokens": 96685,
+                  "costUsd": 0.20430820000000002
+                },
+                "repair": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null,
+                  "refrozen": 0
+                },
+                "replay": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 6,
+              "runsWithoutCalls": 0,
+              "repairs": 0,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.038074899999999995,
+                  "tokens": 16103,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.07286879999999998,
+                  "tokens": 32246,
+                  "calls": 7
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.10597829999999998,
+                  "tokens": 48402,
+                  "calls": 7
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0.1390758,
+                  "tokens": 64540,
+                  "calls": 7
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0.17175900000000002,
+                  "tokens": 80618,
+                  "calls": 7
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0.20430820000000002,
+                  "tokens": 96685,
+                  "calls": 7
+                }
+              ]
+            },
+            "cairn": {
+              "attempted": 6,
+              "models": {
+                "claude-sonnet-5-5": {
+                  "costUsd": 0.0385955,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 8,
+                  "inputTokens": 16,
+                  "outputTokens": 382,
+                  "cacheReadTokens": 8635,
+                  "cacheCreationTokens": 8470
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 7,
+                  "tokens": 16137,
+                  "costUsd": 0.033051499999999984
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 1366,
+                  "costUsd": 0.005543999999999993,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 4,
+                  "passed": 4,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": 0
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 4,
+              "repairs": 1,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.033051499999999984,
+                  "tokens": 16137,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.033051499999999984,
+                  "tokens": 16137,
+                  "calls": 0
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.033051499999999984,
+                  "tokens": 16137,
+                  "calls": 0
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0.03859549999999998,
+                  "tokens": 17503,
+                  "calls": 1
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0.03859549999999998,
+                  "tokens": 17503,
+                  "calls": 0
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0.03859549999999998,
+                  "tokens": 17503,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": 1,
+          "costMeasured": true,
+          "comparable": true,
+          "comparableNote": null,
+          "runs": 6
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-sonnet-5-5": {
+              "costUsd": 0.038074899999999995,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 353,
+              "cacheReadTokens": 7289,
+              "cacheCreationTokens": 8447
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 353,
+            "cacheReadTokens": 7289,
+            "cacheCreationTokens": 8447
+          },
+          "costUsd": 0.038074899999999995,
+          "measuredCostUsd": 0.038074899999999995,
+          "elapsedMs": 34113.624041,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-sonnet-5-5": {
+              "costUsd": 0.034793899999999996,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 371,
+              "cacheReadTokens": 8199,
+              "cacheCreationTokens": 7559
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 371,
+            "cacheReadTokens": 8199,
+            "cacheCreationTokens": 7559
+          },
+          "costUsd": 0.03479389999999999,
+          "measuredCostUsd": 0.03479389999999999,
+          "elapsedMs": 35268.018791,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-sonnet-5-5": {
+              "costUsd": 0.0331095,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 365,
+              "cacheReadTokens": 8635,
+              "cacheCreationTokens": 7142
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 365,
+            "cacheReadTokens": 8635,
+            "cacheCreationTokens": 7142
+          },
+          "costUsd": 0.0331095,
+          "measuredCostUsd": 0.0331095,
+          "elapsedMs": 34291.51054199999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-sonnet-5-5": {
+              "costUsd": 0.0330975,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 375,
+              "cacheReadTokens": 8635,
+              "cacheCreationTokens": 7114
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 375,
+            "cacheReadTokens": 8635,
+            "cacheCreationTokens": 7114
+          },
+          "costUsd": 0.033097500000000016,
+          "measuredCostUsd": 0.033097500000000016,
+          "elapsedMs": 34591.846042000005,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-sonnet-5-5": {
+              "costUsd": 0.0326832,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 344,
+              "cacheReadTokens": 8632,
+              "cacheCreationTokens": 7088
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 344,
+            "cacheReadTokens": 8632,
+            "cacheCreationTokens": 7088
+          },
+          "costUsd": 0.03268320000000002,
+          "measuredCostUsd": 0.03268320000000002,
+          "elapsedMs": 34276.15549999999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-sonnet-5-5": {
+              "costUsd": 0.0325492,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 329,
+              "cacheReadTokens": 8632,
+              "cacheCreationTokens": 7092
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 329,
+            "cacheReadTokens": 8632,
+            "cacheCreationTokens": 7092
+          },
+          "costUsd": 0.0325492,
+          "measuredCostUsd": 0.0325492,
+          "elapsedMs": 35153.59125,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-sonnet-5-5": {
+              "costUsd": 0.0330515,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 368,
+              "cacheReadTokens": 8635,
+              "cacheCreationTokens": 7120
+            }
+          },
+          "scenarioHash": "3c7a89c02bca132f14cf3675dd1013fc53f7cee7cd1fd80d9e3d7a4a2880b360",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 368,
+            "cacheReadTokens": 8635,
+            "cacheCreationTokens": 7120
+          },
+          "costUsd": 0.033051499999999984,
+          "measuredCostUsd": 0.033051499999999984,
+          "elapsedMs": 33804.481,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "3c7a89c02bca132f14cf3675dd1013fc53f7cee7cd1fd80d9e3d7a4a2880b360",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4973.265000000014,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "3c7a89c02bca132f14cf3675dd1013fc53f7cee7cd1fd80d9e3d7a4a2880b360",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4715.611291999987,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": {
+            "claude-sonnet-5-5": {
+              "costUsd": 0.005544,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 1,
+              "inputTokens": 2,
+              "outputTokens": 14,
+              "cacheReadTokens": 0,
+              "cacheCreationTokens": 1350
+            }
+          },
+          "scenarioHash": "a7589ef34e4740284aaa9b5c41cdf54a7b9452caca238713092820d616ff95dc",
+          "replayedScenarioHash": "3c7a89c02bca132f14cf3675dd1013fc53f7cee7cd1fd80d9e3d7a4a2880b360",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 2,
+            "outputTokens": 14,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 2,
+            "outputTokens": 14,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 1350
+          },
+          "costUsd": 0.005543999999999993,
+          "measuredCostUsd": 0.005543999999999993,
+          "elapsedMs": 9088.945540999994,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "a7589ef34e4740284aaa9b5c41cdf54a7b9452caca238713092820d616ff95dc",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4792.839000000007,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "a7589ef34e4740284aaa9b5c41cdf54a7b9452caca238713092820d616ff95dc",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4933.541874999995,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-3.skill.json",
+          "scenarioHash": "a7589ef34e4740284aaa9b5c41cdf54a7b9452caca238713092820d616ff95dc",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:57104",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-sonnet-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 6,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:57104/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57104/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57104/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57104/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:57104/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57104/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:57104/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57104/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57104/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "3c7a89c02bca132f14cf3675dd1013fc53f7cee7cd1fd80d9e3d7a4a2880b360",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:57104",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-sonnet-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 6,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:57104/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57104/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57104/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57104/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:57104/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57104/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:57104/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57104/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57104/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "sonnet-replay-v1",
+      "kind": "reliability",
+      "directory": "heal-claude-sonnet-5-5-1-replay-v1",
+      "sources": {
+        "results.json": "83a656675c8c3b5c8e40cdd35a8f44735b75dae119a420707aeabe38b1e27d8e",
+        "results.md": "c31aa1d32c7fc9f8f029ec853516d1c415418ad0658074751048712450f795d8"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "11a14b159e6df8dab18d5220de10416334906cb67bc73ddc9858dc1e62b54715",
+      "startedAt": "2026-12-09T10:55:40.443Z",
+      "finishedAt": "2026-12-09T10:55:45.297Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v1",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 0,
+          "failureRate": 0
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": true,
+          "journey": true,
+          "verdict": true,
+          "proof": {
+            "grade": "work",
+            "discriminating": 4,
+            "vacuous": 0,
+            "work": 3,
+            "arrival": 1,
+            "guards": 2
+          },
+          "failure": null,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "3c7a89c02bca132f14cf3675dd1013fc53f7cee7cd1fd80d9e3d7a4a2880b360",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-sonnet-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 6,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 4853.650958,
+          "error": null,
+          "engineVerdict": {
+            "passed": true,
+            "proof": {
+              "grade": "work",
+              "discriminating": 4,
+              "vacuous": 0,
+              "work": 3,
+              "arrival": 1,
+              "guards": 2
+            }
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "sonnet-replay-v3",
+      "kind": "reliability",
+      "directory": "heal-claude-sonnet-5-5-1-replay-v3",
+      "sources": {
+        "results.json": "9322f7f1064139ae32d4150067ac7eae1d0e661c27bd65990295987de5931048",
+        "results.md": "4762e784eae456759b4009c34fefb6d6345acf7bf55ff4a2e28d40b29e89118f"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "36e6a2e9582b4627690ff4c905cf52d0831856ed50def4d3213cc1d3118c7e8f",
+      "startedAt": "2026-12-09T10:55:45.551Z",
+      "finishedAt": "2026-12-09T10:55:51.086Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v3",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 1,
+          "failureRate": 1
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": false,
+          "journey": false,
+          "verdict": false,
+          "proof": null,
+          "failure": "script",
+          "oracle": {
+            "complete": false,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 0
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "3c7a89c02bca132f14cf3675dd1013fc53f7cee7cd1fd80d9e3d7a4a2880b360",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-sonnet-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 6,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5534.12025,
+          "error": null,
+          "engineVerdict": {
+            "passed": false,
+            "detail": "step 6/6 blocked: no element matching {\"text\":\"Place order\",\"role\":\"button\",\"index\":0}",
+            "failure": "script"
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "haiku",
+      "kind": "cost-comparison",
+      "directory": "heal-claude-haiku-5-5-1",
+      "sources": {
+        "results.json": "652d7f1dc60b76ac9f911eb46938bff9e8521edfa71fa43dabbe3e3e19948d80",
+        "results.md": "cd5cea4ea93326a2789f49ac4efa6972ce8affe868ac4dc0c3a516ca660e18d8",
+        "cost-stateful.svg": "83707cd99d8a9f5891197a011f55266595e8480100a3241cba9e1a9faf79d104"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "2.1.332 (Claude Code)"
+      },
+      "configHash": "312b0483680bd57c2bab371dd036541814fc665a43f462006ad1315f21ce4963",
+      "startedAt": "2026-12-09T10:51:35.049Z",
+      "finishedAt": "2026-12-09T10:56:37.469Z",
+      "requested": 12,
+      "attempted": 12,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "agent",
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v1",
+          "v1",
+          "v3",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "claude-code",
+          "model": "claude-haiku-5-5",
+          "maxCalls": 400,
+          "maxCostUsd": 6
+        },
+        "runs": 6,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 54,
+        "measuredCostUsd": 0.01662718,
+        "costComplete": true,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "agent": {
+              "attempted": 6,
+              "models": {
+                "claude-haiku-5-5": {
+                  "costUsd": 0.01382637,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 45,
+                  "inputTokens": 90,
+                  "outputTokens": 5518,
+                  "cacheReadTokens": 51817,
+                  "cacheCreationTokens": 52701
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 6,
+                  "passed": 6,
+                  "calls": 45,
+                  "tokens": 110126,
+                  "costUsd": 0.01382637
+                },
+                "repair": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null,
+                  "refrozen": 0
+                },
+                "replay": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 6,
+              "runsWithoutCalls": 0,
+              "repairs": 0,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.00268468,
+                  "tokens": 19670,
+                  "calls": 8
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.00478537,
+                  "tokens": 36651,
+                  "calls": 7
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.007217080000000001,
+                  "tokens": 56389,
+                  "calls": 8
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0.00935037,
+                  "tokens": 73485,
+                  "calls": 7
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0.011420859999999998,
+                  "tokens": 90438,
+                  "calls": 7
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0.01382637,
+                  "tokens": 110126,
+                  "calls": 8
+                }
+              ]
+            },
+            "cairn": {
+              "attempted": 6,
+              "models": {
+                "claude-haiku-5-5": {
+                  "costUsd": 0.0028008100000000004,
+                  "costComplete": true,
+                  "listPriced": true,
+                  "calls": 9,
+                  "inputTokens": 18,
+                  "outputTokens": 1101,
+                  "cacheReadTokens": 9451,
+                  "cacheCreationTokens": 10770
+                }
+              },
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 8,
+                  "tokens": 19918,
+                  "costUsd": 0.002501909999999998
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 1422,
+                  "costUsd": 0.00029890000000000125,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 4,
+                  "passed": 4,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": 0
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 4,
+              "repairs": 1,
+              "costComplete": true,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0.002501909999999998,
+                  "tokens": 19918,
+                  "calls": 8
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0.002501909999999998,
+                  "tokens": 19918,
+                  "calls": 0
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0.002501909999999998,
+                  "tokens": 19918,
+                  "calls": 0
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0.002800809999999999,
+                  "tokens": 21340,
+                  "calls": 1
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0.002800809999999999,
+                  "tokens": 21340,
+                  "calls": 0
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0.002800809999999999,
+                  "tokens": 21340,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": 1,
+          "costMeasured": true,
+          "comparable": true,
+          "comparableNote": null,
+          "runs": 6
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.00268468,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 8,
+              "inputTokens": 16,
+              "outputTokens": 1109,
+              "cacheReadTokens": 8318,
+              "cacheCreationTokens": 10227
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 8,
+            "measuredCalls": 8,
+            "partialCalls": 0,
+            "inputTokens": 16,
+            "outputTokens": 1109,
+            "cacheReadTokens": 8318,
+            "cacheCreationTokens": 10227
+          },
+          "costUsd": 0.00268468,
+          "measuredCostUsd": 0.00268468,
+          "elapsedMs": 42112.546167,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.00210069,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 879,
+              "cacheReadTokens": 8199,
+              "cacheCreationTokens": 7889
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 879,
+            "cacheReadTokens": 8199,
+            "cacheCreationTokens": 7889
+          },
+          "costUsd": 0.0021006899999999997,
+          "measuredCostUsd": 0.0021006899999999997,
+          "elapsedMs": 36430.32375,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.00243171,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 8,
+              "inputTokens": 16,
+              "outputTokens": 938,
+              "cacheReadTokens": 9451,
+              "cacheCreationTokens": 9333
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 8,
+            "measuredCalls": 8,
+            "partialCalls": 0,
+            "inputTokens": 16,
+            "outputTokens": 938,
+            "cacheReadTokens": 9451,
+            "cacheCreationTokens": 9333
+          },
+          "costUsd": 0.002431710000000001,
+          "measuredCostUsd": 0.002431710000000001,
+          "elapsedMs": 40532.86670900001,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.0021332900000000004,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 911,
+              "cacheReadTokens": 8199,
+              "cacheCreationTokens": 7972
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 911,
+            "cacheReadTokens": 8199,
+            "cacheCreationTokens": 7972
+          },
+          "costUsd": 0.0021332899999999995,
+          "measuredCostUsd": 0.0021332899999999995,
+          "elapsedMs": 35934.62870799999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.00207049,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 7,
+              "inputTokens": 14,
+              "outputTokens": 797,
+              "cacheReadTokens": 8199,
+              "cacheCreationTokens": 7943
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 14,
+            "outputTokens": 797,
+            "cacheReadTokens": 8199,
+            "cacheCreationTokens": 7943
+          },
+          "costUsd": 0.0020704899999999977,
+          "measuredCostUsd": 0.0020704899999999977,
+          "elapsedMs": 35578.469541,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.00240551,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 8,
+              "inputTokens": 16,
+              "outputTokens": 884,
+              "cacheReadTokens": 9451,
+              "cacheCreationTokens": 9337
+            }
+          },
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 8,
+            "measuredCalls": 8,
+            "partialCalls": 0,
+            "inputTokens": 16,
+            "outputTokens": 884,
+            "cacheReadTokens": 9451,
+            "cacheCreationTokens": 9337
+          },
+          "costUsd": 0.0024055100000000013,
+          "measuredCostUsd": 0.0024055100000000013,
+          "elapsedMs": 40361.18766699999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.0025019100000000004,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 8,
+              "inputTokens": 16,
+              "outputTokens": 1052,
+              "cacheReadTokens": 9451,
+              "cacheCreationTokens": 9399
+            }
+          },
+          "scenarioHash": "a8140deee656ac7fbfc342c02efaa1a7c90e806b8eba83dada2ef02e8f38359d",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 8,
+            "measuredCalls": 8,
+            "partialCalls": 0,
+            "inputTokens": 16,
+            "outputTokens": 1052,
+            "cacheReadTokens": 9451,
+            "cacheCreationTokens": 9399
+          },
+          "costUsd": 0.002501909999999998,
+          "measuredCostUsd": 0.002501909999999998,
+          "elapsedMs": 41795.344542000006,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "a8140deee656ac7fbfc342c02efaa1a7c90e806b8eba83dada2ef02e8f38359d",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5182.598375000001,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "a8140deee656ac7fbfc342c02efaa1a7c90e806b8eba83dada2ef02e8f38359d",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5045.1470839999965,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": {
+            "claude-haiku-5-5": {
+              "costUsd": 0.0002989,
+              "costComplete": true,
+              "listPriced": true,
+              "calls": 1,
+              "inputTokens": 2,
+              "outputTokens": 49,
+              "cacheReadTokens": 0,
+              "cacheCreationTokens": 1371
+            }
+          },
+          "scenarioHash": "67a7d326bdeaf790f43b85604df5e431d3df53f0e94bea4a6237358b1d9008c0",
+          "replayedScenarioHash": "a8140deee656ac7fbfc342c02efaa1a7c90e806b8eba83dada2ef02e8f38359d",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 2,
+            "outputTokens": 49,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 2,
+            "outputTokens": 49,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 1371
+          },
+          "costUsd": 0.00029890000000000125,
+          "measuredCostUsd": 0.00029890000000000125,
+          "elapsedMs": 9198.254750000022,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "67a7d326bdeaf790f43b85604df5e431d3df53f0e94bea4a6237358b1d9008c0",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5069.212208000012,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "67a7d326bdeaf790f43b85604df5e431d3df53f0e94bea4a6237358b1d9008c0",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": 0,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5170.731124999991,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-3.skill.json",
+          "scenarioHash": "67a7d326bdeaf790f43b85604df5e431d3df53f0e94bea4a6237358b1d9008c0",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:57336",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-haiku-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 6,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:57336/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57336/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57336/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57336/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:57336/login"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              }
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57336/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:57336/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57336/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57336/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "a8140deee656ac7fbfc342c02efaa1a7c90e806b8eba83dada2ef02e8f38359d",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:57336",
+          "source": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-haiku-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 6,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:57336/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57336/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57336/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57336/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:57336/login"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              }
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57336/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:57336/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57336/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57336/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "haiku-replay-v1",
+      "kind": "reliability",
+      "directory": "heal-claude-haiku-5-5-1-replay-v1",
+      "sources": {
+        "results.json": "6677cf54c39e586575927434fd4c5c0e37457b81231f371d5334a025f742aa70",
+        "results.md": "cb28f533b9ab0f280e53ea720bfdc58665a29c0f6c8fc548284bc545779d7481"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "8a6e6f3bc21f1a5ec31884089770f03df342c45d5ecbfe1f6b9f3ab6b64d450d",
+      "startedAt": "2026-12-09T10:56:37.723Z",
+      "finishedAt": "2026-12-09T10:56:42.757Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v1",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 0,
+          "failureRate": 0
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": true,
+          "journey": true,
+          "verdict": true,
+          "proof": {
+            "grade": "work",
+            "discriminating": 4,
+            "vacuous": 0,
+            "work": 3,
+            "arrival": 1,
+            "guards": 2
+          },
+          "failure": null,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "a8140deee656ac7fbfc342c02efaa1a7c90e806b8eba83dada2ef02e8f38359d",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-haiku-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 6,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5032.957709,
+          "error": null,
+          "engineVerdict": {
+            "passed": true,
+            "proof": {
+              "grade": "work",
+              "discriminating": 4,
+              "vacuous": 0,
+              "work": 3,
+              "arrival": 1,
+              "guards": 2
+            }
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "haiku-replay-v3",
+      "kind": "reliability",
+      "directory": "heal-claude-haiku-5-5-1-replay-v3",
+      "sources": {
+        "results.json": "a507c948af28de3cd0bfba5af603520005801beca212f7b9bd6325bb3bc46bd0",
+        "results.md": "06c6be0457deb5591fd449c4445704198bd924a5194d76f6c6bf4bc40e56a0f2"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "506770307e251b2fb98154c669bb01204daa003418752349509a51ed286403c5",
+      "startedAt": "2026-12-09T10:56:43.024Z",
+      "finishedAt": "2026-12-09T10:56:48.847Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v3",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 1,
+          "failureRate": 1
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": false,
+          "journey": false,
+          "verdict": false,
+          "proof": null,
+          "failure": "script",
+          "oracle": {
+            "complete": false,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 0
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "a8140deee656ac7fbfc342c02efaa1a7c90e806b8eba83dada2ef02e8f38359d",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "claude-code",
+            "model": "claude-haiku-5-5",
+            "maxCalls": 400,
+            "maxCostUsd": 6,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5822.015833,
+          "error": null,
+          "engineVerdict": {
+            "passed": false,
+            "detail": "step 7/7 blocked: no element matching {\"text\":\"Place order\",\"role\":\"button\",\"index\":0}",
+            "failure": "script"
+          }
+        }
+      ],
+      "captures": []
+    }
+  ]
+}

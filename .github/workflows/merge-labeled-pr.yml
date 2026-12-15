@@ -36,7 +36,7 @@ jobs:
       || github.event.action == 'closed'
       || contains(github.event.pull_request.labels.*.name, 'needs-merge'))
     runs-on: poem-arm64
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:

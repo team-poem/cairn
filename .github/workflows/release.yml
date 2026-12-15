@@ -11,9 +11,14 @@ permissions:
   contents: write
   packages: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: poem-arm64
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:

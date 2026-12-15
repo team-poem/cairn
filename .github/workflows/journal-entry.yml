@@ -28,7 +28,7 @@ jobs:
       && !startsWith(github.event.head_commit.message, 'docs(journal): draft the entry')
       && !startsWith(github.event.head_commit.message, 'chore(release)')
     runs-on: poem-arm64
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/create-github-app-token@v3.2.0
         id: token

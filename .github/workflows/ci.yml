@@ -14,6 +14,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Computes whether a pull request touches only documentation, so the packaging job can be skipped.
+  # `verify` is deliberately not gated on this: it also runs the language, journal and README checks,
+  # which read documentation. Only push and manual runs, and any path outside the list, mean "not docs only".
+  changes:
+    runs-on: ${{ github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'poem-arm64' || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    outputs:
+      docs_only: ${{ steps.diff.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: diff
+        run: |
+          docs_only=false
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # The checked-out commit is the merge of the PR into its base; its first parent is the base.
+            changed=$(git diff --name-only HEAD^1 HEAD)
+            if [ -n "$changed" ] && ! printf '%s\n' "$changed" | grep -qvE '^(docs/|spec/|[^/]+\.md$|LICENSE$|banner\.svg$)'; then
+              docs_only=true
+            fi
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+
   verify:
     runs-on: ${{ github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'poem-arm64' || 'ubuntu-latest' }}
     timeout-minutes: 60
@@ -164,6 +189,8 @@ jobs:
 
   # Prove that the published artifact can be embedded outside this workspace.
   package-consumer:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ${{ github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'poem-arm64' || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:

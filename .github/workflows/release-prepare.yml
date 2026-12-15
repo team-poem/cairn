@@ -24,7 +24,7 @@ concurrency:
 jobs:
   prepare:
     runs-on: poem-arm64
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check the version shape before anything moves
         env:

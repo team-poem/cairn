@@ -8,10 +8,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pr-triage-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   triage:
     name: label and validate PR
     runs-on: poem-arm64
+    timeout-minutes: 20
     steps:
       - name: Check cairn-bot secrets
         env:

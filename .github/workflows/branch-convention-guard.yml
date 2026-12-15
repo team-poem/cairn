@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: branch-convention-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 jobs:
   guard:
     name: close PRs from off-convention branches
@@ -15,6 +19,7 @@ jobs:
     # ruleset targets).
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: poem-arm64
+    timeout-minutes: 20
     steps:
       - name: Check cairn-bot secrets
         env:

@@ -126,7 +126,10 @@ export class SelfHealingDriver implements Driver {
     if (inner.locateRef) this.locateRef = ref => inner.locateRef!(ref);
     if (inner.snapshotForTask) this.snapshotForTask = options => inner.snapshotForTask!(options);
     if (inner.readerIds) this.readerIds = inner.readerIds;
+    if (inner.collectionRootReaderIds) this.collectionRootReaderIds = inner.collectionRootReaderIds;
     if (typeof inner.observeCollection === "function") this.observeCollection = selection => inner.observeCollection!(selection);
+    if (inner.observeCollectionRoots) this.observeCollectionRoots = selection => inner.observeCollectionRoots!(selection);
+    if (inner.observeCollectionAtRoot) this.observeCollectionAtRoot = (selection, id) => inner.observeCollectionAtRoot!(selection, id);
     // Bound evidence dispatches never enter locator healing or retry a mutation.
     if (inner.clickWithSelectedItemEvidence) this.clickWithSelectedItemEvidence = (target, ref, source) => inner.clickWithSelectedItemEvidence!(target, ref, source);
     if (inner.readResourceKey) this.readResourceKey = destination => inner.readResourceKey!(destination);
@@ -143,7 +146,10 @@ export class SelfHealingDriver implements Driver {
   locateRef?: (ref: string) => Promise<Target>;
   snapshotForTask?: Driver["snapshotForTask"];
   readerIds?: Driver["readerIds"];
+  collectionRootReaderIds?: Driver["collectionRootReaderIds"];
   observeCollection?: Driver["observeCollection"];
+  observeCollectionRoots?: Driver["observeCollectionRoots"];
+  observeCollectionAtRoot?: Driver["observeCollectionAtRoot"];
   clickWithSelectedItemEvidence?: Driver["clickWithSelectedItemEvidence"];
   readResourceKey?: Driver["readResourceKey"];
   observeLinkCollection?: Driver["observeLinkCollection"];

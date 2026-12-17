@@ -29,6 +29,7 @@ import type { OutcomeMark } from "./capture.js";
 import { EvidenceCaptureSession, type EvidenceCaptureOptions } from "../evidence-capture.js";
 import { deriveAssertions, findUnprovenAction, markObservedBeforeLastMutation, markVacuous, proposeAssertions, unattributedCriteria } from "./grounding.js";
 import { copySelections, executeSelection, freezeSelections, selectionBlock, selectionRejection, SELECTION_RULES, type DiscoverySelection } from "./selection.js";
+import { chosenRoot, observeRoots, rootBlock } from "./collection-roots.js";
 import { DiscoveryTaskRun, taskDecisionGrounded, type DiscoveryTaskPlan, type DiscoveryTaskReport, type DiscoveryTaskStopReason } from "./tasks.js";
 import { CleanupDiscovery, copyCleanupRows, quietBoundary } from "./cleanup.js";
 import { recordReplayCleanup, type ReplayCleanupRecording } from "../replay-cleanup.js";
@@ -111,6 +112,10 @@ function validateCriteria(criteria: readonly HostCriterion[] | undefined): void 
 /** Consecutive policy rejections before the loop gives up — past this, the LLM has nothing
  * the policy will allow, and each retry costs a full LLM call for zero steps (#77). */
 const MAX_CONSECUTIVE_BLOCKS = 3;
+// Grounding can reject a model proposal whose "kind" is itself arbitrary page text.
+const assertionKinds: ReadonlySet<Assertion["kind"]> = new Set([
+  "expect", "request-status", "navigated", "no-console-errors", "no-failed-requests", "custom",
+]);
 
 export function discover(intent: string, opts: DiscoverOptions): Promise<Scenario> {
   return withWorkflowEntry(opts, () => discoverEntry(intent, opts));
@@ -191,6 +196,7 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
   const scope = pageGuidance && opts.pageGuidanceScope !== undefined ? copyGuidanceScope(opts.pageGuidanceScope) : undefined;
   const selections = copySelections(opts.selections, driver);
   const consumed = new Map<Step, DiscoverySelection>();
+  let sawRootCandidates = false;
   const available = () => selections.filter(selection => ![...consumed.values()].includes(selection));
   const check = () => { signal?.throwIfAborted(); opts[budgetScope]?.check(); };
   const guidanceGate = (reason: string, diagnostic?: GuidanceScopeDiagnostic) => trace?.emit({ kind: "gate", phase: tracePhase, payload: { gate: "page-guidance", reason, ...diagnostic } });
@@ -247,15 +253,20 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
     }
     assignStepExpects(steps, marks, evidence, { localePrefixes, benign });
     if (opts[budgetScope]) opts[budgetScope].phase = tracePhase === "heal" ? "outcome-assertions" : "assertions";
-    const all = [...proposed, ...(await proposeAssertions(llm, intent, evidence, semanticChecks, criteria))];
+    // Free-text checks can repeat a candidate that was never chosen, even in a later reply.
+    // Mechanical proposals still have to match observed evidence and retain host attribution.
+    const allowSemantic = semanticChecks && !sawRootCandidates;
+    const all = [...proposed, ...(await proposeAssertions(llm, intent, evidence, allowSemantic, criteria))];
     check();
     const grounding = (action: string, reason: string) =>
       trace?.emit({ kind: "gate", phase: tracePhase, payload: { gate: "grounding", action, reason } });
-    // After a selection, an assertion's values and a grounding reason's URLs can name the member
-    // discovery selected, so the gate keeps only the kind and a fixed reason.
-    const dropped = (a: Assertion, reason: string) => consumed.size
-      ? grounding(a.kind, "not grounded in discovery evidence") : grounding(JSON.stringify(a), reason);
-    const frozen = freezeSelections(steps, marks, evidence, deriveAssertions(all, evidence, semanticChecks, benign, dropped, criteria),
+    const dropped = (a: Assertion, reason: string) => {
+      if (sawRootCandidates) return grounding(assertionKinds.has(a.kind) ? a.kind : "assertion",
+        "proposal not retained after observing collection candidates");
+      // After a selection the proposal and grounding reason may name the selected member.
+      return consumed.size ? grounding(a.kind, "not grounded in discovery evidence") : grounding(JSON.stringify(a), reason);
+    };
+    const frozen = freezeSelections(steps, marks, evidence, deriveAssertions(all, evidence, allowSemantic, benign, dropped, criteria),
       consumed, benign, (a, reason) => grounding(a.kind, reason));
     // The selected-item binding cannot stand in for a later step's proof.
     if (frozen.unproven && !truncated) [truncated, truncationReason] = [true, "selection-unproven"];
@@ -462,13 +473,18 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
     // A retry uses this capture's URL even if the provider no longer offers advice.
     // A missing URL stays unknown; policy checks retain their own last known URL.
     if (guidance || recovery) currentUrl = observedUrl;
+    const remaining = available();
+    const offers = await observeRoots(driver, remaining, page.id, check, name => slotSecretText(name, secrets) === name);
+    sawRootCandidates ||= [...offers.values()].some(list => list.length > 0);
     const prompt = buildPrompt(intent, render, steps, recovery ? [...failures, recovery] : failures, tasks ? observedUrl : currentUrl,
-      page.hasReferences, guidance?.text, outcomes.feedback, tasks?.run.prompt(text => slotSecretText(text, secrets)), selectionBlock(available()));
+      page.hasReferences, guidance?.text, outcomes.feedback, tasks?.run.prompt(text => slotSecretText(text, secrets)),
+      [...selectionBlock(remaining), ...rootBlock(offers)]);
     page.tracePrepared(trace, "discover", tracePhase);
     if (actionOutcomes || tasks) check();
     outcomes.admitDecision();
     const reply = await llm.complete(prompt, {
-      system: discoverSystem(page.hasReferences) + (guidance ? PAGE_GUIDANCE_RULES : "") + (selections.length ? SELECTION_RULES : ""),
+      system: discoverSystem(page.hasReferences) + (guidance ? PAGE_GUIDANCE_RULES : "") + (selections.length ? SELECTION_RULES : "")
+        + (offers.size ? ' For choose:"page", include "root":"<candidate id>" from this turn for that selection. Never invent a root name or count members yourself.' : ""),
     });
     if (tasks) check();
 
@@ -481,7 +497,8 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
       if (decision.action === "type" && decision.value !== undefined) decision = { ...decision, value: slotSecretText(decision.value, secrets) };
       // The model's reason for a selection, and for anything after one, can name the member
       // discovery selected. Dropped here, it reaches no step intent, trace payload or `onStep`.
-      if (consumed.size || decision.selection !== undefined) decision = { ...decision, reason: undefined };
+      if (consumed.size || sawRootCandidates || decision.selection !== undefined || decision.root !== undefined)
+        decision = { ...decision, reason: undefined };
     } catch {
       // A malformed reply must not kill the whole discovery — nudge and retry.
       trace?.emit({
@@ -493,6 +510,15 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
       continue;
     }
 
+    const pendingSelection = remaining.find(candidate => candidate.id === decision.selection);
+    const selectedRoot = chosenRoot(offers, pendingSelection, decision);
+    if ((pendingSelection?.version === 2 || decision.root !== undefined) && !selectedRoot) {
+      const reason = "page-root selection requires a click with a current root ID for that declaration and no locator";
+      trace?.emit({ kind: "gate", phase: tracePhase, payload: { gate: "declared-selection", reason } });
+      pushFailure(reason);
+      onStep?.(decision);
+      continue;
+    }
     try {
       decision = page.bind(decision);
     } catch (err) {
@@ -508,14 +534,14 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
 
     let selection: DiscoverySelection | undefined;
     if (decision.selection !== undefined) {
-      const rejection = selectionRejection(decision, available());
+      const rejection = selectionRejection(decision, remaining);
       if (rejection) {
         trace?.emit({ kind: "gate", phase: tracePhase, payload: { gate: "declared-selection", reason: rejection } });
         pushFailure(`selection ${JSON.stringify(decision.selection)} — ${rejection}`);
         onStep?.(decision);
         continue;
       }
-      selection = available().find(candidate => candidate.id === decision.selection);
+      selection = pendingSelection;
     }
 
     const scoped = scopedClick(driver, scope, listedScope, guidance, decision, check, signal, rememberGuidedPolicyUrl, Boolean(tasks));
@@ -719,7 +745,7 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
       check();
       executingScope = scoped;
       let step: Step, identity: string | undefined;
-      if (selection) step = await executeSelection(driver, selection, signal);
+      if (selection) step = await executeSelection(driver, selection, signal, selectedRoot);
       else {
         outcomes.arm(driver, decision, check, Boolean(tasks));
         try {
@@ -824,7 +850,8 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
       completedStep = undefined;
       if (selection) {
         // The click may have reached the application; another attempt is never authorized.
-        trace?.emit({ kind: "action", phase: tracePhase, payload: { ok: false, error: err instanceof Error ? err.message : String(err) } });
+        trace?.emit({ kind: "action", phase: tracePhase, payload: { ok: false, error: selection.version === 2
+          ? "page-chosen collection could not be confirmed" : err instanceof Error ? err.message : String(err) } });
         const partial = await identify({ name: intent, steps, assertions: [], truncated: true, truncationReason: "selection-failed" });
         check();
         return partial;

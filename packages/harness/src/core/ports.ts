@@ -8,6 +8,8 @@ import type {
   Context,
   CollectionTarget,
   CollectionObservation,
+  PageCollectionTarget,
+  CollectionRootCandidate,
   Evidence,
   LinkCollectionScope,
   LlmUsage,
@@ -102,6 +104,9 @@ export interface Driver {
    * omits this, or an unlisted ID, is refused with `unsupported` and zero clicks, because a driver that
    * predates readerId would silently read its default list. Targets without a `readerId` are unaffected. */
   readonly readerIds?: readonly string[];
+  /** Subset of readerIds that can enumerate page-chosen roots and guard the chosen node through
+   * dispatch (#386). A named reader that implements only replay does not opt in by inheritance. */
+  readonly collectionRootReaderIds?: readonly string[];
   /** Observe a declared collection independently of model selection/truncation. Full coverage
    * is required unless minCount is declared. For minCount, report verifiedPrefixLength only
    * if position zero and every following position in that prefix are established.
@@ -114,6 +119,11 @@ export interface Driver {
    * driver lists it in `readerIds`; otherwise it refuses with `unsupported` before any observation.
    * Optional: unsupported drivers are refused by the built-in handler before any action. */
   observeCollection?(selection: CollectionTarget): Promise<CollectionObservation>;
+  /** Enumerate uniquely replayable roots in observed order without invalidating action refs. */
+  observeCollectionRoots?(selection: PageCollectionTarget): Promise<{ candidates: CollectionRootCandidate[] }>;
+  /** Measure only the root bound to rootId. Its exact action refs must also guard that same
+   * root and its unique replay name through dispatch. Never fall back to a name lookup. */
+  observeCollectionAtRoot?(selection: CollectionTarget, rootId: string): Promise<CollectionObservation>;
   /** Perform exactly one collection click, retaining an explicit pre-action resource key only
    * when continuity with the actual dispatched target is confirmed. Missing evidence returns
    * incomplete; a thrown operation must NEVER be retried to recover evidence. The sole exception

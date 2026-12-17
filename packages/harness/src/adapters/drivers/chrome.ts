@@ -7,7 +7,7 @@
 import { ChromeNetworkLog, networkRows } from "./chrome-network.js";
 import { ChromeClickIdentity } from "./chrome-click-identity.js";
 import { ChromeDocumentObservation, documentTopology } from "./chrome-documents.js";
-import { ChromeCollectionObservation, collectionRows } from "./chrome-collection.js";
+import { ChromeCollectionObservation, collectionRows, rootSamplingGuard, type ChromeRootBinding } from "./chrome-collection.js";
 import { prepareChromeGuidanceScope } from "./chrome-guidance-scope.js";
 import { captureGuidanceScope, compareGuidanceScope, ScopedGuidanceExpired,
   type CapturedGuidanceScope, type PageGuidanceScope, type PageGuidanceScopeFacts } from "../../core/guidance-scope.js";
@@ -33,6 +33,8 @@ import type {
   CollectionObservation,
   CollectionDeclaration,
   CollectionTarget,
+  CollectionRootCandidate,
+  PageCollectionTarget,
   LinkCollectionScope,
   Evidence,
   NetworkRequest,
@@ -63,6 +65,7 @@ const RESOLVE_RETRY_MS = 300;
 const OPTION_WAIT_MS = 2_000;
 const OPTION_POLL_MS = 150;
 let nextDriverId = 0;
+type RootHandle = { binding: ChromeRootBinding; name: string; role: string; page: string; stamp?: string };
 
 // A roleless clickable region (a card that's a div + cursor:pointer, not a native/ARIA control) is
 // invisible to a11y-based perception: the model can't target it and gets drawn to a name-matching
@@ -296,6 +299,9 @@ export class ChromeDevToolsDriver implements Driver {
   private readonly hostRoots?: ChromeHostRoots;
   private observedHostStamp?: string;
   private readonly collectionObservations = new Map<string, ChromeCollectionObservation>();
+  private rootSequence = 0;
+  private rootObservationVersion = -1;
+  private readonly rootBatches = new Map<number, Map<string, RootHandle>>();
   /** The top-level document returned by the guarded click, never a ref taken in a later tab. */
   private linkArrivalDocument?: string;
 
@@ -1065,17 +1071,87 @@ export class ChromeDevToolsDriver implements Driver {
     return this.observeDeclaration(selection);
   }
 
+  async observeCollectionRoots(selection: PageCollectionTarget): Promise<{ candidates: CollectionRootCandidate[] }> {
+    if (selection.readerId !== undefined)
+      throw new CollectionSelectionError("unsupported", "the built-in Chrome reader does not serve a declared readerId");
+    const version = this.observationVersion, batch = ++this.rootSequence;
+    if (this.rootObservationVersion !== version) {
+      this.rootBatches.clear();
+      this.rootObservationVersion = version;
+    }
+    const page = await this.selectedPage("guidance");
+    if (page === undefined) throw new CollectionSelectionError("incomplete", "root capture requires a selected page");
+    // Do not reset the ordinary perception guard: the model may ignore all root offers
+    // and act on an ordinary ref from the same prompt. Each enumeration owns its guard.
+    const guard = `${this.guardKey}:roots`, registry = `${this.guardKey}:root-identities`;
+    await this.call("evaluate_script", {function:rootSamplingGuard(guard, batch)}, "capture");
+    try {
+      const raw = await this.captureSnapshot({ verbose:true }), stamp = this.hostRoots?.stamp;
+      if (documentTopology(raw).framed) return {candidates:[]};
+      let roots: ReturnType<typeof collectionRows>;
+      try { roots = collectionRows(raw).filter(row => row.role === selection.root.role); }
+      catch (error) {
+        if (error instanceof CollectionSelectionError) return {candidates:[]};
+        throw error;
+      }
+      const counts = new Map<string, number>();
+      for (const {name} of roots) counts.set(name, (counts.get(name) ?? 0) + 1);
+      const named = roots.map(({ name }, i) => ({ name, position:i + 1 }))
+        .filter(({ name }) => name.trim() && name.length <= 512 && counts.get(name) === 1);
+      // Do not bias the model toward the first 128 or block an unrelated navigation.
+      if (named.length > 128) return {candidates:[]};
+      const candidates: CollectionRootCandidate[] = [];
+      const handles = new Map<string, RootHandle>();
+      for (const {name, position} of named) {
+        const id = `root:${this.driverId}:${batch}:${position}`;
+        const namedSelection: CollectionTarget = {...selection, root:{role:selection.root.role, name}};
+        const observation = new ChromeCollectionObservation(namedSelection, (tool, args) => this.call(tool, args, "observation"),
+          () => this.captureSnapshot({verbose:true}), guard, id, this.opts.hostOwnedRoots?.key, stamp);
+        const identity = await observation.captureRoot(raw, registry);
+        if (identity === undefined) continue;
+        candidates.push({id, name, position});
+        handles.set(id, {binding:{registry, identity}, name, role:selection.root.role, page, stamp});
+      }
+      if (await this.selectedPage("guidance") !== page || this.observationVersion !== version)
+        throw new CollectionSelectionError("stale", "root capture was superseded");
+      await this.hostRoots?.assertStamp(stamp);
+      const finished = extractFirstJsonObject(await this.call("evaluate_script", {function:`() => {
+        const s = globalThis[Symbol.for(${JSON.stringify(guard)})];
+        s?.retain(s.observer.takeRecords()); return {unchanged: s?.version === ${batch} && !s.overflow && s.records.length === 0};
+      }`}, "observation")) as {unchanged?: unknown} | undefined;
+      if (finished?.unchanged !== true || this.observationVersion !== version) return {candidates:[]};
+      // At most 16 pending declarations can contribute batches to one decision.
+      if (this.rootBatches.size >= 16) this.rootBatches.delete(this.rootBatches.keys().next().value!);
+      this.rootBatches.set(batch, handles);
+      return {candidates};
+    } finally {
+      await this.call("evaluate_script", {function:`() => { const key = Symbol.for(${JSON.stringify(guard)});
+        if (globalThis[key]?.version === ${batch}) globalThis[key].dispose();
+        return {}; }`}, "observation");
+    }
+  }
+
+  async observeCollectionAtRoot(selection: CollectionTarget, rootId: string): Promise<CollectionObservation> {
+    const handle = Array.from(this.rootBatches.values(), handles => handles.get(rootId)).find(Boolean);
+    if (!handle || handle.name !== selection.root.name || handle.role !== selection.root.role ||
+        handle.page !== await this.selectedPage("guidance")) throw new CollectionSelectionError("stale", "chosen collection root is unavailable");
+    await this.hostRoots?.assertStamp(handle.stamp);
+    return this.observeDeclaration(selection, handle);
+  }
+
   observeLinkCollection(selection: LinkCollectionScope): Promise<CollectionObservation> {
     return this.observeDeclaration(selection);
   }
 
-  private async observeDeclaration(selection: CollectionDeclaration): Promise<CollectionObservation> {
+  private async observeDeclaration(selection: CollectionDeclaration, rootHandle?: RootHandle): Promise<CollectionObservation> {
     const declaration = validateCollectionTarget({ collection: selection });
     // No reader registry: serving a declared ID with the built-in reader would be a silent default.
     if (declaration.readerId !== undefined)
       throw new CollectionSelectionError("unsupported", "the built-in Chrome reader does not serve a declared readerId");
     const elements = await this.snapshot({ perception: true });
     const version = this.observationVersion, page = this.observedPage, stamp = this.observedHostStamp;
+    if (rootHandle && (stamp !== rootHandle.stamp || page !== rootHandle.page))
+      throw new CollectionSelectionError("stale", "collection page or ownership changed");
     if (!this.observedRaw || page === undefined) throw new CollectionSelectionError("incomplete", "guarded collection capture is unavailable");
     const candidates = new Map<string, PageElement>(), boundRows = new Map<string, SnapshotRow>();
     const named = this.observedRows.filter(row => row.name.trim());
@@ -1101,7 +1177,7 @@ export class ChromeDevToolsDriver implements Driver {
         if (await this.selectedPage() !== page) throw new CollectionSelectionError("stale", "active page changed during capture");
         await this.hostRoots?.assertStamp(stamp);
         return raw;
-      }, this.guardKey, `${this.driverId}:${version}`, this.opts.hostOwnedRoots?.key, stamp);
+      }, this.guardKey, `${this.driverId}:${version}`, this.opts.hostOwnedRoots?.key, stamp, rootHandle?.binding);
     try {
       const result = await observation.start(this.observedRaw, candidates);
       // Predicate choice is decided by core using complete explicit candidate facts.
@@ -1109,6 +1185,7 @@ export class ChromeDevToolsDriver implements Driver {
       const chosen = declaration.index === undefined ? undefined : result.items[declaration.index];
       const chosenRow = chosen?.target?.ref && boundRows.get(chosen.target.ref);
       const covered = result.complete || result.verifiedPrefixLength !== undefined;
+      if (!covered && rootHandle) throw new CollectionSelectionError("stale", "chosen collection root could not be verified");
       if (covered && chosenRow && !chosen.disabled && !chosen.target?.occluded) await observation.validate(chosenRow.uid);
       if (this.observationVersion !== version || await this.selectedPage() !== page) {
         throw new CollectionSelectionError("stale", "collection capture was superseded");

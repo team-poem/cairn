@@ -32,6 +32,8 @@ export interface Decision {
     | "done";
   /** ID of a host-declared selection this click consumes; the engine chooses the member. */
   selection?: string;
+  /** Only valid with a page-chosen declaration in the current decision. */
+  root?: string;
   /** Engine-issued current-observation token; never part of a Step or Target. */
   ref?: string;
   text?: string;

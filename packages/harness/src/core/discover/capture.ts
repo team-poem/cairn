@@ -89,10 +89,15 @@ export function pruneIdleScrolls(
 ): { index: number; step: Step }[] {
   const requests = evidence.logic.requests;
   const pruned: { index: number; step: Step }[] = [];
+  let appendPending = false;
   for (let i = steps.length - 1; i >= 0; i--) {
     const step = steps[i]!;
+    // A request-free scroll can advance a local feed. Even an earlier scroll
+    // determines which batch the last scroll loads. Navigation resets tracking.
+    if (step.kind === "goto") appendPending = false;
+    if ("target" in step && step.target.collection?.from === "last-append") appendPending = true;
     const mark = marks[i];
-    if (step.kind !== "scroll" || !mark?.elements) continue;
+    if (appendPending || step.kind !== "scroll" || !mark?.elements) continue;
     const nextMark = marks.slice(i + 1).find((m): m is OutcomeMark => m !== null);
     // Late activity cannot prove the scroll fired it, but it can still be a lazy
     // load. Keep the wider interval when deciding whether it is safe to delete.

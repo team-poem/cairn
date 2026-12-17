@@ -126,6 +126,8 @@ export class SelfHealingDriver implements Driver {
     if (inner.locateRef) this.locateRef = ref => inner.locateRef!(ref);
     if (inner.snapshotForTask) this.snapshotForTask = options => inner.snapshotForTask!(options);
     if (inner.readerIds) this.readerIds = inner.readerIds;
+    if (inner.collectionIdentityReaderIds) this.collectionIdentityReaderIds = inner.collectionIdentityReaderIds;
+    if (inner.observeCollectionMembership) this.observeCollectionMembership = selection => inner.observeCollectionMembership!(selection);
     if (inner.collectionRootReaderIds) this.collectionRootReaderIds = inner.collectionRootReaderIds;
     if (typeof inner.observeCollection === "function") this.observeCollection = selection => inner.observeCollection!(selection);
     if (inner.observeCollectionRoots) this.observeCollectionRoots = selection => inner.observeCollectionRoots!(selection);
@@ -146,6 +148,8 @@ export class SelfHealingDriver implements Driver {
   locateRef?: (ref: string) => Promise<Target>;
   snapshotForTask?: Driver["snapshotForTask"];
   readerIds?: Driver["readerIds"];
+  collectionIdentityReaderIds?: Driver["collectionIdentityReaderIds"];
+  observeCollectionMembership?: Driver["observeCollectionMembership"];
   collectionRootReaderIds?: Driver["collectionRootReaderIds"];
   observeCollection?: Driver["observeCollection"];
   observeCollectionRoots?: Driver["observeCollectionRoots"];

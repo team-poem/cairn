@@ -184,7 +184,7 @@ export function validateCollectionTarget(target: Target): CollectionDeclaration 
   const outer = record(target, ["collection"], "target");
   const raw = outer.collection;
   if (raw && typeof raw === "object" && "links" in raw) return linkCollection(raw);
-  const value = record(raw, ["root", "readerId", "itemRole", "target", "order", "index", "choice", "expectedCount", "minCount", "conditions"], "collection");
+  const value = record(raw, ["root", "readerId", "from", "itemRole", "target", "order", "index", "choice", "expectedCount", "minCount", "conditions"], "collection");
   if (value.order !== "dom") invalid("only DOM order is supported");
   if (value.itemRole !== "listitem" && value.itemRole !== "option") invalid("itemRole must be listitem or option");
   const root = locator(value.root, "root");
@@ -195,8 +195,10 @@ export function validateCollectionTarget(target: Target): CollectionDeclaration 
   const exact = value.expectedCount === undefined ? {} : { expectedCount: position(value.expectedCount, "expectedCount") };
   const index = "choice" in value ? undefined : position(value.index, "index");
   if (value.minCount !== undefined && index === undefined) invalid("minCount requires a positional index");
+  if ("from" in value && (value.from !== "last-append" || value.minCount === undefined || "expectedCount" in value))
+    invalid("last-append requires minCount and a positional index");
   const intent = index === undefined ? { choice: choice(value.choice), ...exact }
-    : value.minCount !== undefined ? { index, minCount: prefixCount(value, index) } : { index, ...exact };
+    : value.minCount !== undefined ? { index, minCount: prefixCount(value, index), ...(value.from === "last-append" ? {from:"last-append" as const} : {}) } : { index, ...exact };
   const out: CollectionTarget = { root, itemRole: value.itemRole, target: locator(value.target, "target"), order: "dom", ...intent };
   if (value.readerId !== undefined) out.readerId = readerId(value.readerId);
   if (value.conditions !== undefined) {
@@ -219,13 +221,25 @@ export function validateCollectionTarget(target: Target): CollectionDeclaration 
 /** A declared readerId needs the driver's explicit say-so (#370): a driver that predates it would
  * silently read its default list. Refused before any observation or click. */
 export function requireReaderSupport(driver: Driver, selection: CollectionDeclaration): void {
+  if (selection.from && (!driver.observeCollection || typeof driver.observeCollectionMembership !== "function" ||
+      (selection.readerId !== undefined && !(Array.isArray(driver.collectionIdentityReaderIds) && driver.collectionIdentityReaderIds.includes(selection.readerId)))))
+    throw new CollectionSelectionError("unsupported", "last-append requires node identity support for this reader");
   if (selection.readerId !== undefined && !(Array.isArray(driver.readerIds) && driver.readerIds.includes(selection.readerId)))
     throw new CollectionSelectionError("unsupported", `driver does not declare support for readerId "${selection.readerId}"`);
 }
 
+export const appendWindow = Symbol("cairn.appendWindow");
+export interface AppendWindow { offset: number; rootIdentity: string; identities: string[] }
+
 /** The resolved target is transient. Persist the declaration, never these observed names/refs. */
 export async function resolveCollectionTarget(driver: Driver, target: Target): Promise<{ target: Target; ref: string }> {
   const selection = validateCollectionTarget(target);
+  const batch = selection.from ? (driver as Driver & { [appendWindow]?: AppendWindow })[appendWindow] : undefined;
+  if (selection.from) {
+    if (!batch || batch.identities.length - batch.offset < selection.minCount) incomplete("no verified append of the required length");
+    selection.index += batch.offset;
+    selection.minCount += batch.offset;
+  }
   // Each form has its own port, so a Driver that predates links never receives one.
   const observeCollection = isLinkCollection(selection) ? driver.observeLinkCollection : driver.observeCollection;
   if (typeof observeCollection !== "function") throw new CollectionSelectionError("unsupported", "driver does not provide collection observations");
@@ -249,13 +263,16 @@ export async function resolveCollectionTarget(driver: Driver, target: Target): P
   }
   // Adapter input is separate too: a consumer cannot mutate the expectation while capturing.
   const observed = observedRecord(await (observeCollection as (this: Driver, request: CollectionDeclaration) => Promise<unknown>).call(driver, request),
-    ["complete", "order", "items", "conditions", ...(selection.minCount !== undefined ? ["verifiedPrefixLength"] : [])], "collection observation");
+    ["complete", "order", "items", "conditions", ...(batch ? ["rootIdentity"] : []), ...(selection.minCount !== undefined ? ["verifiedPrefixLength"] : [])], "collection observation");
   if (observed.order !== selection.order || typeof observed.complete !== "boolean" ||
       (selection.minCount === undefined && !observed.complete))
     incomplete("complete ordered membership was not established");
-  const items = denseArray(observed.items, "members", incomplete).map(raw => {
+  if (batch && observed.rootIdentity !== batch.rootIdentity) incomplete("appended collection root changed");
+  const items = denseArray(observed.items, "members", incomplete).map((raw, index) => {
     const item = observedRecord(raw, selection.choice ? ["position", "target", "disabled", "choice"]
-      : ["position", "target", "disabled"], "member");
+      : ["position", "target", "disabled", ...(batch ? ["identity"] : [])], "member");
+    if (batch && index < selection.minCount! && item.identity !== batch.identities[index])
+      incomplete("appended collection prefix changed");
     return { position: item.position, disabled: item.disabled, target: item.target === undefined ? undefined
       : observedRecord(item.target, ["ref", "role", "name", "disabled", "occluded"], "member action"),
       choice: item.choice };

@@ -30,8 +30,9 @@ import type { Assertion, AssertionResult, RunUsage, Step, Target, Verdict, StepE
  * 1.17 — `gate: action-eligibility`, a measured-disallowed action rejected before dispatch (#352).
  * 1.18 — action-no-progress gate and incomplete reason (#353).
  * 1.19 — `freeze.payload.unattributedCriteria` (#355), host criteria with no attributed request check.
- * 1.20 — `gate: declared-selection` and its truncation reasons (#343). */
-export const TRACE_VERSION = "1.20";
+ * 1.20 — `gate: declared-selection` and its truncation reasons (#343).
+ * 1.21 — run-local append counts (#387). */
+export const TRACE_VERSION = "1.21";
 
 export type TracePhase = "discover" | "explore" | "replay" | "heal";
 
@@ -50,6 +51,7 @@ interface Envelope {
 
 export type TraceEvent = Envelope &
   (
+    | { kind: "collection-append"; payload: { action: number; count: number } }
     | { kind: "selection"; payload: SelectionDiagnostic }
     | { kind: "budget-exhausted"; payload: import("./budget.js").BudgetExhaustion }
     | { kind: "target-choice"; payload: TargetChoiceAudit }

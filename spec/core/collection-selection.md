@@ -66,8 +66,14 @@ invalidating pending refs. Use opaque node tokens, never labels, URLs or positio
 The engine compares observations before and after an action and again before the
 next action, including late additions. Only a strict extension of the same ordered
 nodes under the same root starts a batch. A missing observation, replacement, reorder
-or skipped replay step clears continuity. This measures observed changes, not which
+or skipped input clears continuity. This measures observed changes, not which
 request caused them. It does not wait indefinitely for a future render.
+
+A `waitFor` step observes the current load without starting a batch, even when
+its post-condition already holds and replay skips the wait. If a scroll appends D
+and E and F arrive during the wait, the second new result is E. Both discovery
+and replay check node continuity across the wait and attribute all three members
+to the scroll. A second scroll starts a separate interval.
 
 Discovery keeps scrolls preceding a last-append selection back to the most recent
 navigation. Even without network traffic, each scroll can advance a local feed.

@@ -1,6 +1,6 @@
 import { CollectionSelectionError, appendWindow, requireReaderSupport, type AppendWindow } from "./collection.js";
 import type { Driver } from "./ports.js";
-import type { CollectionDeclaration, CollectionTarget } from "./types.js";
+import type { CollectionDeclaration, CollectionTarget, Step } from "./types.js";
 
 type Members = Omit<AppendWindow, "offset">;
 interface Pending {
@@ -64,8 +64,15 @@ export class Appends {
     }
   }
 
-  async before(rule?: CollectionDeclaration) {
+  async before(kind: Step["kind"] | "note", rule?: CollectionDeclaration) {
+    if (kind === "goto") {
+      this.reset();
+      return true;
+    }
     for (const entry of this.pending.values()) await this.read(entry);
+    // A wait observes the same load. Keep sampling to catch replacement or
+    // reorder, but attribute delayed members to the preceding input.
+    if (kind === "waitFor") return true;
     // A rejected decision is not an action boundary.
     if (rule?.from && !this.ready(rule)) return false;
     for (const entry of this.pending.values()) {
@@ -76,10 +83,10 @@ export class Appends {
     return true;
   }
 
-  async after(action: number, consumed?: CollectionDeclaration) {
+  async after(action: number, kind: Step["kind"], consumed?: CollectionDeclaration) {
     if (consumed) this.pending.delete(consumed);
     for (const entry of this.pending.values()) {
-      if (entry.current) entry.loading = { action, start: entry.current.identities.length };
+      if (kind !== "waitFor" && entry.current) entry.loading = { action, start: entry.current.identities.length };
       await this.read(entry);
     }
   }

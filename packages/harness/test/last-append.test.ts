@@ -131,6 +131,82 @@ it.each(["discovery", "replay"])(
   },
 );
 
+const wait = { kind: "waitFor", until: { text: "Ready" }, timeoutMs: 100 } as const;
+
+class Staged extends List {
+  override batches = [["D"], ["G", "H"]];
+  ready = false;
+  replace = false;
+  override async snapshot() {
+    if (this.ready && this.ids.length === 4) {
+      if (this.replace) this.ids[0] = "replacement";
+      this.ids.push("E", "F");
+    }
+    return this.ids.length > 3 ? [{ role: "heading", name: "Ready" }] : [];
+  }
+}
+
+it("keeps the loading action and its count through discovery, waits and replay", async () => {
+  const driver = new Staged();
+  const events: TraceEvent[] = [];
+  const answers = [
+    { action: "scroll" },
+    { action: "waitFor", until: wait.until },
+    { action: "click", selection: "new" },
+    { action: "done" },
+  ];
+  const plan = await discover("Open the second new result when ready", {
+    driver,
+    baseUrl: "https://app/",
+    selections: [{ version: 1, id: "new", target: choose.target }],
+    trace: startTrace(
+      {
+        emit: (event: TraceEvent) => {
+          events.push(event);
+        },
+      },
+      "0.0.0",
+    ).scope("test"),
+    llm: {
+      id: "script",
+      complete: async () => {
+        const answer = answers.shift();
+        if (answer?.action === "waitFor") driver.ready = true;
+        return JSON.stringify(answer ?? { action: "done" });
+      },
+    },
+  });
+  expect(driver.clicked).toEqual(["E"]);
+  expect(events.filter((e) => e.kind === "collection-append").map((e) => e.payload)).toEqual([{ action: 2, count: 3 }]);
+  expect(plan.steps.map((s) => s.kind)).toEqual(["goto", "scroll", "waitFor", "click"]);
+  const fresh = new Staged();
+  fresh.ready = true;
+  await replay(fresh, JSON.parse(JSON.stringify(plan)));
+  expect(fresh.clicked).toEqual(["E"]);
+});
+
+it.each(["single", "repeated", "skipped", "replaced", "next-load", "short", "postcondition"])(
+  "tracks a staged append across a %s wait",
+  async (mode) => {
+    const driver = new Staged();
+    driver.ready = true;
+    driver.replace = mode === "replaced";
+    const steps: Scenario["steps"] = [scenario.steps[0]!, scroll];
+    if (mode === "skipped") steps.push({ ...wait, expect: wait.until });
+    else if (mode === "postcondition") steps[1] = { ...scroll, expect: wait.until };
+    else steps.push(wait);
+    if (mode === "repeated") steps.push(wait);
+    if (mode === "next-load" || mode === "short") {
+      if (mode === "short") driver.batches[1] = ["G"];
+      steps.push(scroll);
+    }
+    steps.push(choose);
+    const { result } = await replay(driver, { ...scenario, steps });
+    if (mode === "skipped") expect(result.evidence.execution.actions[2]?.skipped).toBe(true);
+    expect(driver.clicked).toEqual(mode === "replaced" || mode === "short" ? [] : [mode === "next-load" ? "H" : "E"]);
+  },
+);
+
 it("counts from the most recent append", async () => {
   const driver = new List();
   await replay(driver, { ...scenario, steps: [scenario.steps[0]!, scroll, scroll, choose] });

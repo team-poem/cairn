@@ -172,8 +172,8 @@ two gate values and one phase value; the envelope is unchanged.
 
 ## Versioning — header `major.minor`
 
-Version 1.21 adds `collection-append` for each pending declaration when the next action
-closes a growth interval. The payload contains only the one-based loading action number
+Version 1.21 adds `collection-append` for each pending declaration when the next input
+closes a growth interval. A `waitFor` does not close it or take credit for late renders. The payload contains only the one-based loading action number
 (`action`, counting entry navigation) and the appended member count (`count`).
 
 Version 1.20 adds `gate: declared-selection` for a discovery decision that cannot consume a declared

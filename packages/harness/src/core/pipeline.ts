@@ -463,8 +463,7 @@ async function runHarnessWithCapture(harness: Harness, task: string, opts: RunHa
     const budget = opts[budgetScope];
     let recorded: number | undefined;
     const rule = "target" in step ? step.target.collection : undefined;
-    if (step.kind === "goto") appends.reset();
-    else if (appends.active) await appends.before();
+    if (appends.active) await appends.before(step.kind);
     const stepDriver = appends.bind(selected?.driverFor(step, driver, opts.signal) ?? driver, rule);
     const result = await runStep(handlers, step, stepDriver, actions.length, expectTimeoutMs, urlMatch, opts.stepHealer, opts.trace,
       budget ? action => { recorded = budget.recordAction(action); } : undefined, budget, opts.signal);
@@ -475,8 +474,10 @@ async function runHarnessWithCapture(harness: Harness, task: string, opts: RunHa
       if (recorded === undefined) budget.recordAction(result);
       else budget.updateAction(recorded, result);
     }
-    if (result.skipped) appends.reset();
-    else if (result.ok && appends.active) await appends.after(actions.length, rule);
+    // A skipped wait performs no input. A skipped load or a replacement
+    // step has no reliable before/after pair for the intended action.
+    if ((result.skipped && step.kind !== "waitFor") || result.step.kind !== step.kind) appends.reset();
+    else if (result.ok && appends.active) await appends.after(actions.length, step.kind, rule);
     // Accept source evidence only after dispatch and post-condition completion. Destination
     // reads share this awaited boundary with checkpoints, before observers or the next action.
     if (selected) {

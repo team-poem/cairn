@@ -33,6 +33,7 @@ const server = createServer((req, res) => {
         if(list.children.length<7) add(list.children.length===3?'DE':'FG');
         return;
       }
+      if(location.search==='?staged'){ add('D'); return; }
       if(location.search.startsWith('?busy')){
         list.setAttribute('aria-busy','true');
         add('D');
@@ -79,10 +80,10 @@ async function learn(change, actions, beforeSelection) {
   });
 }
 
-async function roundTrip() {
+async function roundTrip(change, second, expected) {
   const scroll = { action: "scroll", direction: "down" };
-  const learned = await learn("twice", [scroll, scroll]);
-  assert.deepEqual(await clicks(), ["G"]);
+  const learned = await learn(change, [scroll, second]);
+  assert.deepEqual(await clicks(), [expected]);
   const dir = await mkdtemp(join(tmpdir(), "cairn-append-"));
   try {
     const path = join(dir, "results.skill.json");
@@ -90,7 +91,7 @@ async function roundTrip() {
     const saved = await loadSkillFile(path);
     assert.deepEqual(
       saved.steps.map((s) => s.kind),
-      ["goto", "scroll", "scroll", "click"],
+      ["goto", "scroll", second.action, "click"],
     );
     assert.deepEqual(saved.steps.at(-1).target.collection, { ...rule, index: 1, minCount: 2 });
     const { result } = await runScenario(saved, {
@@ -108,7 +109,7 @@ async function roundTrip() {
       result.evidence.execution.actions.map((a) => a.ok && !a.skipped),
       [true, true, true, true],
     );
-    assert.deepEqual(await clicks(), ["G"]);
+    assert.deepEqual(await clicks(), [expected]);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -127,8 +128,32 @@ try {
     });
     assert.deepEqual(await clicks(), change === "busy" ? ["E"] : [], change);
   }
-  await roundTrip();
-  console.log("last-append: busy list and two-scroll discovery, file save/load and replay passed");
+  await roundTrip("twice", { action: "scroll", direction: "down" }, "G");
+  // Release the delayed render on the wait's text poll instead of a timer.
+  // The real driver still reads every element and dispatches the click.
+  const snapshot = driver.snapshot.bind(driver);
+  let releases = 0;
+  driver.snapshot = async (options) => {
+    if (options === undefined) {
+      const raw = await driver.call("evaluate_script", {
+        function: `() => {
+        if(location.search !== '?staged' || list.children.length !== 4) return {};
+        add('EF');
+        document.querySelector('button').textContent = 'Ready';
+        return {released:true};
+      }`,
+      });
+      if (extractFirstJsonObject(raw)?.released) releases++;
+    }
+    return snapshot(options);
+  };
+  try {
+    await roundTrip("staged", { action: "waitFor", until: { text: "Ready" } }, "E");
+    assert.equal(releases, 2);
+  } finally {
+    driver.snapshot = snapshot;
+  }
+  console.log("last-append: busy list, waitFor and two-scroll discovery, file save/load and replay passed");
   for (const load of [
     { kind: "click", target: { role: "button", text: "More" } },
     { kind: "scroll", direction: "down" },

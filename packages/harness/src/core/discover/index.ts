@@ -749,7 +749,7 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
       check();
       const rule = selection?.version === 1 ? selection.target.collection : undefined;
       samplingMembership = appends.active;
-      const ready = !samplingMembership || await appends.before(rule);
+      const ready = !samplingMembership || await appends.before(decision.action, rule);
       samplingMembership = false;
       if (!ready) {
         const reason = "no verified append of the required length; load more items before selecting";
@@ -800,7 +800,7 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
       });
       if (appends.active) {
         samplingMembership = true;
-        await appends.after(steps.length, rule);
+        await appends.after(steps.length, step.kind, rule);
         samplingMembership = false;
       }
       if (!capture) onStep?.(decision, step);

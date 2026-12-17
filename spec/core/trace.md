@@ -1,7 +1,7 @@
 # Trace — unified lifecycle event contract
 
 > Status: **implemented** (#143) — the engine emits this stream through the `TraceSink` port,
-> and ships the stored serialization as the `JsonlTraceSink` adapter (#160). Header version **1.20**.
+> and ships the stored serialization as the `JsonlTraceSink` adapter (#160). Header version **1.21**.
 > Field names bind.
 
 ## One line
@@ -47,7 +47,7 @@ lane maps kinds, the contract doesn't pre-chew presentation — same stance as #
 
 ```jsonc
 { "seq": 0, "ts": ..., "kind": "trace",
-  "payload": { "version": "1.20", "runId": "…", "engine": { "name": "cairn", "version": "2.5.0" } } }
+  "payload": { "version": "1.21", "runId": "…", "engine": { "name": "cairn", "version": "2.5.0" } } }
 ```
 
 - **Stored trace**: a file is read from the top → the header is naturally first.
@@ -171,6 +171,10 @@ own the scope and trace lifecycle as they do for standalone discovery. The 1.6 a
 two gate values and one phase value; the envelope is unchanged.
 
 ## Versioning — header `major.minor`
+
+Version 1.21 adds `collection-append` for each pending declaration when the next action
+closes a growth interval. The payload contains only the one-based loading action number
+(`action`, counting entry navigation) and the appended member count (`count`).
 
 Version 1.20 adds `gate: declared-selection` for a discovery decision that cannot consume a declared
 selection (#343), and the `selection-unbound`, `selection-failed` and `selection-unproven` truncation

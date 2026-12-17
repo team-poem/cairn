@@ -43,6 +43,48 @@ to truncate observations. It must match on each run. Conditions specify exact va
 state or disabled state of independently identified controls; these are nonsecret authoring
 inputs and are **not** credential placeholders. Do not store credentials or private query values.
 
+## The most recently appended batch (#387)
+
+To open the second new result after a click or scroll, declare a named role collection:
+
+```ts
+const target = { collection: {
+  root: { role: "list", name: "Results" }, itemRole: "listitem",
+  target: { role: "link" }, order: "dom", from: "last-append", index: 1, minCount: 2,
+} } as const;
+```
+
+Both numbers refer to the latest batch. If [A, B, C] grows by [D, E, F], this opens E.
+After another load adds [G], it cannot open E: the new batch is too short. Replay
+runs the saved steps and measures again without a model. No offset or node token is saved.
+Omit `from` to count from the start. This option cannot accompany a choice, an exact
+count, a plain-link scope or a page-chosen root.
+
+For each pending rule, `Driver.observeCollectionMembership` returns a stable
+`rootIdentity` and all currently rendered member `identities` in DOM order without
+invalidating pending refs. Use opaque node tokens, never labels, URLs or positions.
+The engine compares observations before and after an action and again before the
+next action, including late additions. Only a strict extension of the same ordered
+nodes under the same root starts a batch. A missing observation, replacement, reorder
+or skipped replay step clears continuity. This measures observed changes, not which
+request caused them. It does not wait indefinitely for a future render.
+
+Discovery keeps scrolls preceding a last-append selection back to the most recent
+navigation. Even without network traffic, each scroll can advance a local feed.
+Chrome can track the same nodes while the root has `aria-busy="true"`, but a busy
+root cannot authorize a click. A driver connection failure during membership
+sampling stops the run rather than asking the model to load again.
+
+At dispatch, `observeCollection` receives the absolute index and minimum for this run
+with `from` intact. Return the same root token and an `identity` on each member with
+the verified prefix. Guard those nodes through dispatch. Chrome compares the DOM
+and accessibility tree and uses a WeakMap for identity. A measured append boundary
+does not require global ARIA positions; if provided, they must agree.
+A named reader must be listed in both `readerIds` and `collectionIdentityReaderIds`.
+Missing support rejects the rule before navigation. Run `npm run test:last-append`
+for the Chrome/MCP examples, including two scrolls through discovery, file save,
+reload and replay. Both runs must click G once in [A, B, C] + [D, E] + [F, G].
+
 ## Verified prefix of a growing collection (#380)
 
 Use `index: 1, minCount: 2` to select the second member without asserting the total.

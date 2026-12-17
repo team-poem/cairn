@@ -28,6 +28,7 @@ import type { Secrets } from "../secrets.js";
 import type { OutcomeMark } from "./capture.js";
 import { EvidenceCaptureSession, type EvidenceCaptureOptions } from "../evidence-capture.js";
 import { deriveAssertions, findUnprovenAction, markObservedBeforeLastMutation, markVacuous, proposeAssertions, unattributedCriteria } from "./grounding.js";
+import { Appends } from "../append.js";
 import { copySelections, executeSelection, freezeSelections, selectionBlock, selectionRejection, SELECTION_RULES, type DiscoverySelection } from "./selection.js";
 import { chosenRoot, observeRoots, rootBlock } from "./collection-roots.js";
 import { DiscoveryTaskRun, taskDecisionGrounded, type DiscoveryTaskPlan, type DiscoveryTaskReport, type DiscoveryTaskStopReason } from "./tasks.js";
@@ -199,6 +200,8 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
   let sawRootCandidates = false;
   const available = () => selections.filter(selection => ![...consumed.values()].includes(selection));
   const check = () => { signal?.throwIfAborted(); opts[budgetScope]?.check(); };
+  const appends = new Appends(driver, selections.map(s => s.version === 1 ? s.target.collection : undefined),
+    (action, count) => trace?.emit({kind:"collection-append", phase:tracePhase, payload:{action,count}}), check);
   const guidanceGate = (reason: string, diagnostic?: GuidanceScopeDiagnostic) => trace?.emit({ kind: "gate", phase: tracePhase, payload: { gate: "page-guidance", reason, ...diagnostic } });
   const steps: Step[] = [];
   // Per-step outcome marks, index-aligned with `steps` — expects are decided retroactively at
@@ -614,6 +617,7 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
     let completedStep: Step | undefined;
     let taskId: string | undefined;
     let callingTaskHook = false;
+    let samplingMembership = false;
     // No input has been attempted yet. A scoped observation failure is an execution
     // error; it must not look like an expired decision or an unacknowledged click.
     const scopedBefore = scoped ? await driver.observe() : undefined;
@@ -743,9 +747,20 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
         if (cleanup && quietDecision) cleanupInput = await cleanup.beforeClick(decision, frame, evidence, driver, outcomes, perceive, secrets, check);
       } : undefined;
       check();
+      const rule = selection?.version === 1 ? selection.target.collection : undefined;
+      samplingMembership = appends.active;
+      const ready = !samplingMembership || await appends.before(rule);
+      samplingMembership = false;
+      if (!ready) {
+        const reason = "no verified append of the required length; load more items before selecting";
+        trace?.emit({kind:"gate", phase:tracePhase, payload:{gate:"declared-selection", reason}});
+        pushFailure(reason);
+        onStep?.(decision);
+        continue;
+      }
       executingScope = scoped;
       let step: Step, identity: string | undefined;
-      if (selection) step = await executeSelection(driver, selection, signal, selectedRoot);
+      if (selection) step = await executeSelection(appends.bind(driver, rule), selection, signal, selectedRoot);
       else {
         outcomes.arm(driver, decision, check, Boolean(tasks));
         try {
@@ -783,13 +798,19 @@ async function discoverWithCapture(intent: string, opts: DiscoverOptions, captur
         stepRef: steps.length - 1,
         payload: { step, intent: step.intent, ok: true },
       });
+      if (appends.active) {
+        samplingMembership = true;
+        await appends.after(steps.length, rule);
+        samplingMembership = false;
+      }
       if (!capture) onStep?.(decision, step);
     } catch (err) {
       check();
+      appends.reset();
       // A placeholder nobody supplied is the host's wiring: the model cannot route around it, and
       // every further turn would burn an LLM call on the same wall. Stop here, loudly (#174).
       if (err instanceof BudgetExceededError || missingSecretOf(err) !== undefined) throw err;
-      if (callingTaskHook || (tasks && completedStep)) throw err; // host error, not a decision to retry
+      if (samplingMembership || callingTaskHook || (tasks && completedStep)) throw err; // host error, not a decision to retry
       if (!vetting && (actionOutcomes || tasks) && (errorKindOf(err) === "transport" || (err instanceof Error && err.name === "AbortError"))) throw err;
       if (taskExpired) {
         trace?.emit({ kind: "gate", phase: tracePhase, payload: { gate: "policy", reason: "discovery task no longer authorized on the current observation" } });

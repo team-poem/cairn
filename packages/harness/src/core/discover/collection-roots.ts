@@ -13,10 +13,10 @@ export function preflightPageRoot(target: Target): { page: PageCollectionTarget;
   const root = raw?.root as Record<string, unknown> | undefined;
   if (!raw || !root || root.choose !== "page" || Object.keys(root).some(k => k !== "role" && k !== "choose")
     || typeof root.role !== "string" || raw.index === undefined || raw.choice !== undefined || raw.links !== undefined
-    || (raw.expectedCount === undefined && raw.minCount === undefined)) invalid("page root requires an indexed role collection with a count");
+    || raw.from !== undefined || (raw.expectedCount === undefined && raw.minCount === undefined)) invalid("page root requires an indexed role collection with a count");
   const named = validateCollectionTarget({ ...target, collection: { ...raw, root: { role: root.role, name: "preflight" } } as CollectionTarget });
   if (named.index === undefined) invalid("page root requires an index");
-  const { expectedCount, minCount, ...scope } = named;
+  const { expectedCount, minCount, from: _from, ...scope } = named;
   if (minCount === undefined && expectedCount === undefined) invalid("page root requires a count");
   const count = minCount !== undefined ? { minCount } : { expectedCount: expectedCount! };
   return { page: { ...scope, ...count, root: { role: named.root.role, choose: "page" } }, named };

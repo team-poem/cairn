@@ -140,6 +140,7 @@ export interface LinkMembership {
 }
 export type LinkCollectionScope = (ExactCount | PrefixCount) & {
   links: LinkMembership;
+  from?: never;
   readerId?: CollectionReaderId;
   order: "dom";
   index: number;
@@ -150,8 +151,8 @@ export type LinkCollectionScope = (ExactCount | PrefixCount) & {
  * type `Driver.observeCollection` receives; link declarations reach `Driver.observeLinkCollection`. */
 export type CollectionTarget = CollectionScope & { links?: never } & (
   | { /** Zero-based position among ALL members, not only enabled/matching action candidates. */
-      index: number; choice?: never } & (PrefixCount | { expectedCount?: number; minCount?: never })
-  | { choice: CollectionChoice; index?: never; expectedCount?: number; minCount?: never }
+      index: number; choice?: never } & ((PrefixCount & { from?: "last-append" }) | { expectedCount?: number; minCount?: never; from?: never })
+  | { choice: CollectionChoice; from?: never; index?: never; expectedCount?: number; minCount?: never }
 );
 /** Either collection form, as a `Target.collection` declares it. */
 export type CollectionDeclaration = CollectionTarget | LinkCollectionScope;
@@ -159,6 +160,7 @@ export type CollectionDeclaration = CollectionTarget | LinkCollectionScope;
 /** Discovery only. The replay declaration always has a resolved, named root. */
 export type PageCollectionTarget = Omit<CollectionScope, "root"> & {
   root: { role: string; choose: "page" };
+  from?: never;
   index: number;
 } & (ExactCount | PrefixCount);
 
@@ -173,12 +175,14 @@ export interface CollectionRootCandidate {
 /** Run-local adapter facts. Refs bind both the node and collection/condition continuity.
  * Missing or ambiguous actions retain their member's position with no target. */
 export interface CollectionObservation {
+  /** Run-local node tokens, required only for last-append dispatch. */
+  rootIdentity?: string;
   order: "dom";
   complete: boolean;
   /** Count of consecutive members verified from position zero. For minCount, the exact ref
    * also guards this prefix and the selected action until dispatch. Not a total. */
   verifiedPrefixLength?: number;
-  items: Array<{ position: number; target?: PageElement; disabled?: boolean;
+  items: Array<{ position: number; identity?: string; target?: PageElement; disabled?: boolean;
     /** Measured in the same observation as membership, including ineligible members. */
     choice?: { complete: boolean; key?: string; values?: string[] } }>;
   conditions: Array<{ value?: string; checked?: boolean | "mixed"; disabled?: boolean }>;

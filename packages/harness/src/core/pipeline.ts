@@ -8,6 +8,7 @@ import { withBudget, withWorkflowEntry, budgetScope, BudgetExceededError, budget
 import type { AssertionResult, Evidence, ExecutedAction, Result, RunUsage, Step, StepProgress, Verdict, FailureClass, Scenario, VerdictProof, Assertion } from "./types.js";
 import { errorKindOf, stepError } from "./errors.js";
 import { validateSecrets, type Secrets } from "./secrets.js";
+import { Appends } from "./append.js";
 import { isCollectionStep, validateCollectionTarget } from "./collection.js";
 import { conditionMet, defaultStepHandlers, DEFAULT_LOCALE_PREFIXES, pollCondition } from "./steps.js";
 import type { RequestMatchOptions } from "./requests.js";
@@ -440,6 +441,9 @@ async function runHarnessWithCapture(harness: Harness, task: string, opts: RunHa
     && (!selected || opts.stepHandlers || opts.stepHealer))
     throw new Error("predicate selection requires selected-item bindings and the unmodified replay handlers");
   selected?.validateScenario(scenario);
+  const appends = new Appends(driver, scenario.steps.map(step => "target" in step ? step.target.collection : undefined),
+    (action,count) => opts.trace?.emit({kind:"collection-append", phase:"replay", payload:{action,count}}),
+    () => { opts.signal?.throwIfAborted(); opts[budgetScope]?.check(); });
   const provenance = copyProvenance(scenario.provenance);
   // `wildcards` rides with the scenario, not the run options: whether `*` means "one run-minted
   // segment" is a property of the file being replayed, and an older file predates the notation.
@@ -458,7 +462,10 @@ async function runHarnessWithCapture(harness: Harness, task: string, opts: RunHa
     opts.signal?.throwIfAborted(); // cooperative cancellation between steps (host owns Stop)
     const budget = opts[budgetScope];
     let recorded: number | undefined;
-    const stepDriver = selected?.driverFor(step, driver, opts.signal) ?? driver;
+    const rule = "target" in step ? step.target.collection : undefined;
+    if (step.kind === "goto") appends.reset();
+    else if (appends.active) await appends.before();
+    const stepDriver = appends.bind(selected?.driverFor(step, driver, opts.signal) ?? driver, rule);
     const result = await runStep(handlers, step, stepDriver, actions.length, expectTimeoutMs, urlMatch, opts.stepHealer, opts.trace,
       budget ? action => { recorded = budget.recordAction(action); } : undefined, budget, opts.signal);
     opts.signal?.throwIfAborted();
@@ -468,6 +475,8 @@ async function runHarnessWithCapture(harness: Harness, task: string, opts: RunHa
       if (recorded === undefined) budget.recordAction(result);
       else budget.updateAction(recorded, result);
     }
+    if (result.skipped) appends.reset();
+    else if (result.ok && appends.active) await appends.after(actions.length, rule);
     // Accept source evidence only after dispatch and post-condition completion. Destination
     // reads share this awaited boundary with checkpoints, before observers or the next action.
     if (selected) {

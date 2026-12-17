@@ -7,6 +7,11 @@ freeze. Replay then resolves it on each run with the existing
 [collection position](collection-selection.md) and [predicate choice](predicate-selection.md)
 contracts. This adds no step verb, no replay path and no model call on replay.
 
+For a named version 1 [last-append](collection-selection.md#the-most-recently-appended-batch-387)
+rule, an early selection with no sufficient batch emits a `declared-selection` gate.
+The next decision receives the failure. No click occurs and the declaration stays
+available; the rejected decision does not end the current rendering interval.
+
 ```ts
 const scenario = await discover("Open the first post and check its detail", {
   driver, llm, baseUrl,

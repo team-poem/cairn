@@ -104,6 +104,13 @@ export interface Driver {
    * omits this, or an unlisted ID, is refused with `unsupported` and zero clicks, because a driver that
    * predates readerId would silently read its default list. Targets without a `readerId` are unaffected. */
   readonly readerIds?: readonly string[];
+  /** Named readers that support node identity in both observations. */
+  readonly collectionIdentityReaderIds?: readonly string[];
+  /** All current members in DOM order, including ineligible ones. Tokens must survive
+   * recapture but not node replacement. Never invalidate a pending action's refs.
+   * For last-append dispatch observeCollection receives absolute index/minCount and
+   * returns the same rootIdentity and item identities with the guarded prefix. */
+  observeCollectionMembership?(selection: CollectionTarget): Promise<{rootIdentity: string; identities: string[]}>;
   /** Subset of readerIds that can enumerate page-chosen roots and guard the chosen node through
    * dispatch (#386). A named reader that implements only replay does not opt in by inheritance. */
   readonly collectionRootReaderIds?: readonly string[];

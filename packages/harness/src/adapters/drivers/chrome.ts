@@ -1071,6 +1071,30 @@ export class ChromeDevToolsDriver implements Driver {
     return this.observeDeclaration(selection);
   }
 
+  /** Use a private sampling guard: the next action may use a ref from the
+   * model's existing observation. Do not publish or replace any action refs. */
+  async observeCollectionMembership(selection: CollectionTarget) {
+    const rule = validateCollectionTarget({collection:selection});
+    if (!rule.from || rule.readerId !== undefined)
+      throw new CollectionSelectionError("unsupported", "expected a built-in append declaration");
+    const guard = this.guardKey + ":append";
+    const page = await this.selectedPage();
+    await this.call("evaluate_script", {function:rootSamplingGuard(guard, 0)}, "capture");
+    try {
+      const raw = await this.captureSnapshot({verbose:true}), stamp = this.hostRoots?.stamp;
+      const observation = new ChromeCollectionObservation(rule, (tool,args) => this.call(tool,args,"observation"),
+        () => this.captureSnapshot({verbose:true}), guard, "append", this.opts.hostOwnedRoots?.key, stamp,
+        undefined, this.guardKey + ":member-identities");
+      const members = await observation.membership(raw);
+      if (page === undefined || await this.selectedPage() !== page)
+        throw new CollectionSelectionError("stale", "collection page changed");
+      await this.hostRoots?.assertStamp(stamp);
+      return members;
+    } finally {
+      await this.call("evaluate_script", {function:`() => {globalThis[Symbol.for(${JSON.stringify(guard)})]?.dispose(); return {};}`}, "observation");
+    }
+  }
+
   async observeCollectionRoots(selection: PageCollectionTarget): Promise<{ candidates: CollectionRootCandidate[] }> {
     if (selection.readerId !== undefined)
       throw new CollectionSelectionError("unsupported", "the built-in Chrome reader does not serve a declared readerId");

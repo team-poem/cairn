@@ -1,0 +1,969 @@
+{
+  "basis": "Standard short-context API list-price estimate",
+  "checkedOn": "2026-12-09",
+  "pricingSource": "https://developers.openai.com/api/docs/pricing",
+  "observationsSha256": {
+    "389-codex-cost.json": "cdbae79cbdc6dc5de641fe7722e59e9ca73b235b514de18de2ff94f7ac61190b",
+    "389-codex-heal.json": "a0061ee5eb48ce5404b8ef5bfde77f2acdaeba2540f7477e66c16bb7b9060400"
+  },
+  "priceSnapshotSha256": "305f89edf1d0a1192b5f66ef021f2c3ccc5417c03ac5b21406ef5c8429de6b0f",
+  "formula": "sum(disjoint reported token count * matching USD-per-million rate) / 1000000",
+  "note": "Derived estimates only. The source report's unknown cost, comparability flags and token counts are unchanged.",
+  "estimates": [
+    {
+      "source": "389-codex-cost.json",
+      "label": "astra",
+      "model": "gpt-6.2-astra",
+      "maxRunInputTokens": 131342,
+      "phases": {
+        "discovery": {
+          "calls": 14,
+          "usage": {
+            "inputTokens": 92117,
+            "cacheReadTokens": 168960,
+            "cacheCreationTokens": 0,
+            "outputTokens": 431
+          },
+          "estimatedCostUsd": "0.821760000"
+        },
+        "repair": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "navigation",
+          "agent": {
+            "calls": 18,
+            "usage": {
+              "inputTokens": 260762,
+              "cacheReadTokens": 72832,
+              "cacheCreationTokens": 0,
+              "outputTokens": 470
+            },
+            "estimatedCostUsd": "2.134028800"
+          },
+          "cairn": {
+            "calls": 3,
+            "usage": {
+              "inputTokens": 4914,
+              "cacheReadTokens": 50688,
+              "cacheCreationTokens": 0,
+              "outputTokens": 79
+            },
+            "estimatedCostUsd": "0.062747200"
+          }
+        },
+        {
+          "tier": "form",
+          "agent": {
+            "calls": 24,
+            "usage": {
+              "inputTokens": 287713,
+              "cacheReadTokens": 157312,
+              "cacheCreationTokens": 0,
+              "outputTokens": 622
+            },
+            "estimatedCostUsd": "2.389508800"
+          },
+          "cairn": {
+            "calls": 4,
+            "usage": {
+              "inputTokens": 40368,
+              "cacheReadTokens": 33792,
+              "cacheCreationTokens": 0,
+              "outputTokens": 101
+            },
+            "estimatedCostUsd": "0.340500800"
+          }
+        },
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 42,
+            "usage": {
+              "inputTokens": 236664,
+              "cacheReadTokens": 551296,
+              "cacheCreationTokens": 0,
+              "outputTokens": 1663
+            },
+            "estimatedCostUsd": "2.180350400"
+          },
+          "cairn": {
+            "calls": 7,
+            "usage": {
+              "inputTokens": 46835,
+              "cacheReadTokens": 84480,
+              "cacheCreationTokens": 0,
+              "outputTokens": 251
+            },
+            "estimatedCostUsd": "0.418512000"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 84,
+          "usage": {
+            "inputTokens": 785139,
+            "cacheReadTokens": 781440,
+            "cacheCreationTokens": 0,
+            "outputTokens": 2755
+          },
+          "estimatedCostUsd": "6.703888000"
+        },
+        "cairn": {
+          "calls": 14,
+          "usage": {
+            "inputTokens": 92117,
+            "cacheReadTokens": 168960,
+            "cacheCreationTokens": 0,
+            "outputTokens": 431
+          },
+          "estimatedCostUsd": "0.821760000"
+        }
+      }
+    },
+    {
+      "source": "389-codex-cost.json",
+      "label": "sol",
+      "model": "gpt-6.2-sol",
+      "maxRunInputTokens": 144583,
+      "phases": {
+        "discovery": {
+          "calls": 14,
+          "usage": {
+            "inputTokens": 100337,
+            "cacheReadTokens": 187264,
+            "cacheCreationTokens": 0,
+            "outputTokens": 434
+          },
+          "estimatedCostUsd": "0.223740400"
+        },
+        "repair": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "navigation",
+          "agent": {
+            "calls": 18,
+            "usage": {
+              "inputTokens": 187056,
+              "cacheReadTokens": 180608,
+              "cacheCreationTokens": 0,
+              "outputTokens": 478
+            },
+            "estimatedCostUsd": "0.396952800"
+          },
+          "cairn": {
+            "calls": 3,
+            "usage": {
+              "inputTokens": 40029,
+              "cacheReadTokens": 21248,
+              "cacheCreationTokens": 0,
+              "outputTokens": 81
+            },
+            "estimatedCostUsd": "0.082992800"
+          }
+        },
+        {
+          "tier": "form",
+          "agent": {
+            "calls": 24,
+            "usage": {
+              "inputTokens": 191691,
+              "cacheReadTokens": 298752,
+              "cacheCreationTokens": 0,
+              "outputTokens": 623
+            },
+            "estimatedCostUsd": "0.419487200"
+          },
+          "cairn": {
+            "calls": 4,
+            "usage": {
+              "inputTokens": 22861,
+              "cacheReadTokens": 58880,
+              "cacheCreationTokens": 0,
+              "outputTokens": 102
+            },
+            "estimatedCostUsd": "0.052630000"
+          }
+        },
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 42,
+            "usage": {
+              "inputTokens": 274638,
+              "cacheReadTokens": 586112,
+              "cacheCreationTokens": 0,
+              "outputTokens": 1508
+            },
+            "estimatedCostUsd": "0.622967200"
+          },
+          "cairn": {
+            "calls": 7,
+            "usage": {
+              "inputTokens": 37447,
+              "cacheReadTokens": 107136,
+              "cacheCreationTokens": 0,
+              "outputTokens": 251
+            },
+            "estimatedCostUsd": "0.088117600"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 84,
+          "usage": {
+            "inputTokens": 653385,
+            "cacheReadTokens": 1065472,
+            "cacheCreationTokens": 0,
+            "outputTokens": 2609
+          },
+          "estimatedCostUsd": "1.439407200"
+        },
+        "cairn": {
+          "calls": 14,
+          "usage": {
+            "inputTokens": 100337,
+            "cacheReadTokens": 187264,
+            "cacheCreationTokens": 0,
+            "outputTokens": 434
+          },
+          "estimatedCostUsd": "0.223740400"
+        }
+      }
+    },
+    {
+      "source": "389-codex-cost.json",
+      "label": "terra",
+      "model": "gpt-6.1-terra",
+      "unpriced": "1 record(s) reported incomplete usage"
+    },
+    {
+      "source": "389-codex-cost.json",
+      "label": "luna",
+      "model": "gpt-6-luna",
+      "maxRunInputTokens": 117431,
+      "phases": {
+        "discovery": {
+          "calls": 14,
+          "usage": {
+            "inputTokens": 103957,
+            "cacheReadTokens": 129280,
+            "cacheCreationTokens": 0,
+            "outputTokens": 498
+          },
+          "estimatedCostUsd": "0.011937500"
+        },
+        "repair": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "navigation",
+          "agent": {
+            "calls": 18,
+            "usage": {
+              "inputTokens": 145228,
+              "cacheReadTokens": 152576,
+              "cacheCreationTokens": 0,
+              "outputTokens": 484
+            },
+            "estimatedCostUsd": "0.016290560"
+          },
+          "cairn": {
+            "calls": 3,
+            "usage": {
+              "inputTokens": 41188,
+              "cacheReadTokens": 8448,
+              "cacheCreationTokens": 0,
+              "outputTokens": 76
+            },
+            "estimatedCostUsd": "0.004241280"
+          }
+        },
+        {
+          "tier": "form",
+          "agent": {
+            "calls": 24,
+            "usage": {
+              "inputTokens": 140758,
+              "cacheReadTokens": 256512,
+              "cacheCreationTokens": 0,
+              "outputTokens": 720
+            },
+            "estimatedCostUsd": "0.017000920"
+          },
+          "cairn": {
+            "calls": 4,
+            "usage": {
+              "inputTokens": 34462,
+              "cacheReadTokens": 31744,
+              "cacheCreationTokens": 0,
+              "outputTokens": 117
+            },
+            "estimatedCostUsd": "0.003822140"
+          }
+        },
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 42,
+            "usage": {
+              "inputTokens": 216800,
+              "cacheReadTokens": 487680,
+              "cacheCreationTokens": 0,
+              "outputTokens": 1755
+            },
+            "estimatedCostUsd": "0.027434300"
+          },
+          "cairn": {
+            "calls": 7,
+            "usage": {
+              "inputTokens": 28307,
+              "cacheReadTokens": 89088,
+              "cacheCreationTokens": 0,
+              "outputTokens": 305
+            },
+            "estimatedCostUsd": "0.003874080"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 84,
+          "usage": {
+            "inputTokens": 502786,
+            "cacheReadTokens": 896768,
+            "cacheCreationTokens": 0,
+            "outputTokens": 2959
+          },
+          "estimatedCostUsd": "0.060725780"
+        },
+        "cairn": {
+          "calls": 14,
+          "usage": {
+            "inputTokens": 103957,
+            "cacheReadTokens": 129280,
+            "cacheCreationTokens": 0,
+            "outputTokens": 498
+          },
+          "estimatedCostUsd": "0.011937500"
+        }
+      }
+    },
+    {
+      "source": "389-codex-cost.json",
+      "label": "terra-rerun",
+      "model": "gpt-6.1-terra",
+      "maxRunInputTokens": 134682,
+      "phases": {
+        "discovery": {
+          "calls": 14,
+          "usage": {
+            "inputTokens": 25863,
+            "cacheReadTokens": 241920,
+            "cacheCreationTokens": 0,
+            "outputTokens": 415
+          },
+          "estimatedCostUsd": "0.040034000"
+        },
+        "repair": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "navigation",
+          "agent": {
+            "calls": 18,
+            "usage": {
+              "inputTokens": 31210,
+              "cacheReadTokens": 311040,
+              "cacheCreationTokens": 0,
+              "outputTokens": 491
+            },
+            "estimatedCostUsd": "0.049217000"
+          },
+          "cairn": {
+            "calls": 3,
+            "usage": {
+              "inputTokens": 5200,
+              "cacheReadTokens": 51840,
+              "cacheCreationTokens": 0,
+              "outputTokens": 85
+            },
+            "estimatedCostUsd": "0.008217000"
+          }
+        },
+        {
+          "tier": "form",
+          "agent": {
+            "calls": 24,
+            "usage": {
+              "inputTokens": 41786,
+              "cacheReadTokens": 414720,
+              "cacheCreationTokens": 0,
+              "outputTokens": 594
+            },
+            "estimatedCostUsd": "0.065492000"
+          },
+          "cairn": {
+            "calls": 4,
+            "usage": {
+              "inputTokens": 6959,
+              "cacheReadTokens": 69120,
+              "cacheCreationTokens": 0,
+              "outputTokens": 98
+            },
+            "estimatedCostUsd": "0.010905000"
+          }
+        },
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 42,
+            "usage": {
+              "inputTokens": 82259,
+              "cacheReadTokens": 725760,
+              "cacheCreationTokens": 0,
+              "outputTokens": 1404
+            },
+            "estimatedCostUsd": "0.125567000"
+          },
+          "cairn": {
+            "calls": 7,
+            "usage": {
+              "inputTokens": 13704,
+              "cacheReadTokens": 120960,
+              "cacheCreationTokens": 0,
+              "outputTokens": 232
+            },
+            "estimatedCostUsd": "0.020912000"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 84,
+          "usage": {
+            "inputTokens": 155255,
+            "cacheReadTokens": 1451520,
+            "cacheCreationTokens": 0,
+            "outputTokens": 2489
+          },
+          "estimatedCostUsd": "0.240276000"
+        },
+        "cairn": {
+          "calls": 14,
+          "usage": {
+            "inputTokens": 25863,
+            "cacheReadTokens": 241920,
+            "cacheCreationTokens": 0,
+            "outputTokens": 415
+          },
+          "estimatedCostUsd": "0.040034000"
+        }
+      }
+    },
+    {
+      "source": "389-codex-heal.json",
+      "label": "luna-pilot",
+      "model": "gpt-6-luna",
+      "maxRunInputTokens": 112663,
+      "phases": {
+        "discovery": {
+          "calls": 7,
+          "usage": {
+            "inputTokens": 78871,
+            "cacheReadTokens": 33792,
+            "cacheCreationTokens": 0,
+            "outputTokens": 274
+          },
+          "estimatedCostUsd": "0.008362020"
+        },
+        "repair": {
+          "calls": 1,
+          "usage": {
+            "inputTokens": 16158,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 12
+          },
+          "estimatedCostUsd": "0.001621800"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 0,
+            "usage": {
+              "inputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheCreationTokens": 0,
+              "outputTokens": 0
+            },
+            "estimatedCostUsd": "0.000000000"
+          },
+          "cairn": {
+            "calls": 8,
+            "usage": {
+              "inputTokens": 95029,
+              "cacheReadTokens": 33792,
+              "cacheCreationTokens": 0,
+              "outputTokens": 286
+            },
+            "estimatedCostUsd": "0.009983820"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        },
+        "cairn": {
+          "calls": 8,
+          "usage": {
+            "inputTokens": 95029,
+            "cacheReadTokens": 33792,
+            "cacheCreationTokens": 0,
+            "outputTokens": 286
+          },
+          "estimatedCostUsd": "0.009983820"
+        }
+      }
+    },
+    {
+      "source": "389-codex-heal.json",
+      "label": "astra",
+      "model": "gpt-6.2-astra",
+      "maxRunInputTokens": 131337,
+      "phases": {
+        "discovery": {
+          "calls": 7,
+          "usage": {
+            "inputTokens": 29938,
+            "cacheReadTokens": 101376,
+            "cacheCreationTokens": 0,
+            "outputTokens": 271
+          },
+          "estimatedCostUsd": "0.290894400"
+        },
+        "repair": {
+          "calls": 1,
+          "usage": {
+            "inputTokens": 1253,
+            "cacheReadTokens": 16896,
+            "cacheCreationTokens": 0,
+            "outputTokens": 12
+          },
+          "estimatedCostUsd": "0.017262400"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 42,
+            "usage": {
+              "inputTokens": 185939,
+              "cacheReadTokens": 601984,
+              "cacheCreationTokens": 0,
+              "outputTokens": 1599
+            },
+            "estimatedCostUsd": "1.792265600"
+          },
+          "cairn": {
+            "calls": 8,
+            "usage": {
+              "inputTokens": 31191,
+              "cacheReadTokens": 118272,
+              "cacheCreationTokens": 0,
+              "outputTokens": 283
+            },
+            "estimatedCostUsd": "0.308156800"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 42,
+          "usage": {
+            "inputTokens": 185939,
+            "cacheReadTokens": 601984,
+            "cacheCreationTokens": 0,
+            "outputTokens": 1599
+          },
+          "estimatedCostUsd": "1.792265600"
+        },
+        "cairn": {
+          "calls": 8,
+          "usage": {
+            "inputTokens": 31191,
+            "cacheReadTokens": 118272,
+            "cacheCreationTokens": 0,
+            "outputTokens": 283
+          },
+          "estimatedCostUsd": "0.308156800"
+        }
+      }
+    },
+    {
+      "source": "389-codex-heal.json",
+      "label": "sol",
+      "model": "gpt-6.2-sol",
+      "maxRunInputTokens": 144589,
+      "phases": {
+        "discovery": {
+          "calls": 7,
+          "usage": {
+            "inputTokens": 48065,
+            "cacheReadTokens": 96512,
+            "cacheCreationTokens": 0,
+            "outputTokens": 250
+          },
+          "estimatedCostUsd": "0.108281200"
+        },
+        "repair": {
+          "calls": 1,
+          "usage": {
+            "inputTokens": 9414,
+            "cacheReadTokens": 10624,
+            "cacheCreationTokens": 0,
+            "outputTokens": 12
+          },
+          "estimatedCostUsd": "0.020010400"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 42,
+            "usage": {
+              "inputTokens": 218902,
+              "cacheReadTokens": 648576,
+              "cacheCreationTokens": 0,
+              "outputTokens": 1526
+            },
+            "estimatedCostUsd": "0.517921600"
+          },
+          "cairn": {
+            "calls": 8,
+            "usage": {
+              "inputTokens": 57479,
+              "cacheReadTokens": 107136,
+              "cacheCreationTokens": 0,
+              "outputTokens": 262
+            },
+            "estimatedCostUsd": "0.128291600"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 42,
+          "usage": {
+            "inputTokens": 218902,
+            "cacheReadTokens": 648576,
+            "cacheCreationTokens": 0,
+            "outputTokens": 1526
+          },
+          "estimatedCostUsd": "0.517921600"
+        },
+        "cairn": {
+          "calls": 8,
+          "usage": {
+            "inputTokens": 57479,
+            "cacheReadTokens": 107136,
+            "cacheCreationTokens": 0,
+            "outputTokens": 262
+          },
+          "estimatedCostUsd": "0.128291600"
+        }
+      }
+    },
+    {
+      "source": "389-codex-heal.json",
+      "label": "terra",
+      "model": "gpt-6.1-terra",
+      "maxRunInputTokens": 134679,
+      "phases": {
+        "discovery": {
+          "calls": 7,
+          "usage": {
+            "inputTokens": 13700,
+            "cacheReadTokens": 120960,
+            "cacheCreationTokens": 0,
+            "outputTokens": 232
+          },
+          "estimatedCostUsd": "0.020908000"
+        },
+        "repair": {
+          "calls": 1,
+          "usage": {
+            "inputTokens": 1347,
+            "cacheReadTokens": 17280,
+            "cacheCreationTokens": 0,
+            "outputTokens": 12
+          },
+          "estimatedCostUsd": "0.002271000"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 42,
+            "usage": {
+              "inputTokens": 82254,
+              "cacheReadTokens": 725760,
+              "cacheCreationTokens": 0,
+              "outputTokens": 1411
+            },
+            "estimatedCostUsd": "0.125597000"
+          },
+          "cairn": {
+            "calls": 8,
+            "usage": {
+              "inputTokens": 15047,
+              "cacheReadTokens": 138240,
+              "cacheCreationTokens": 0,
+              "outputTokens": 244
+            },
+            "estimatedCostUsd": "0.023179000"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 42,
+          "usage": {
+            "inputTokens": 82254,
+            "cacheReadTokens": 725760,
+            "cacheCreationTokens": 0,
+            "outputTokens": 1411
+          },
+          "estimatedCostUsd": "0.125597000"
+        },
+        "cairn": {
+          "calls": 8,
+          "usage": {
+            "inputTokens": 15047,
+            "cacheReadTokens": 138240,
+            "cacheCreationTokens": 0,
+            "outputTokens": 244
+          },
+          "estimatedCostUsd": "0.023179000"
+        }
+      }
+    },
+    {
+      "source": "389-codex-heal.json",
+      "label": "luna",
+      "model": "gpt-6-luna",
+      "maxRunInputTokens": 134287,
+      "phases": {
+        "discovery": {
+          "calls": 7,
+          "usage": {
+            "inputTokens": 43378,
+            "cacheReadTokens": 90880,
+            "cacheCreationTokens": 0,
+            "outputTokens": 305
+          },
+          "estimatedCostUsd": "0.005399100"
+        },
+        "repair": {
+          "calls": 1,
+          "usage": {
+            "inputTokens": 1308,
+            "cacheReadTokens": 14848,
+            "cacheCreationTokens": 0,
+            "outputTokens": 12
+          },
+          "estimatedCostUsd": "0.000285280"
+        },
+        "replay": {
+          "calls": 0,
+          "usage": {
+            "inputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0,
+            "outputTokens": 0
+          },
+          "estimatedCostUsd": "0.000000000"
+        }
+      },
+      "tiers": [
+        {
+          "tier": "stateful",
+          "agent": {
+            "calls": 42,
+            "usage": {
+              "inputTokens": 102339,
+              "cacheReadTokens": 619008,
+              "cacheCreationTokens": 0,
+              "outputTokens": 1802
+            },
+            "estimatedCostUsd": "0.017324980"
+          },
+          "cairn": {
+            "calls": 8,
+            "usage": {
+              "inputTokens": 44686,
+              "cacheReadTokens": 105728,
+              "cacheCreationTokens": 0,
+              "outputTokens": 317
+            },
+            "estimatedCostUsd": "0.005684380"
+          }
+        }
+      ],
+      "totals": {
+        "agent": {
+          "calls": 42,
+          "usage": {
+            "inputTokens": 102339,
+            "cacheReadTokens": 619008,
+            "cacheCreationTokens": 0,
+            "outputTokens": 1802
+          },
+          "estimatedCostUsd": "0.017324980"
+        },
+        "cairn": {
+          "calls": 8,
+          "usage": {
+            "inputTokens": 44686,
+            "cacheReadTokens": 105728,
+            "cacheCreationTokens": 0,
+            "outputTokens": 317
+          },
+          "estimatedCostUsd": "0.005684380"
+        }
+      }
+    }
+  ]
+}

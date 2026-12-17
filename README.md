@@ -109,11 +109,11 @@ In a role-based collection, a test can select [the current first result](docs/gu
 
 ## Benchmarks
 
-![Across Sonnet 5, Opus 5, GPT-5.6 Sol, Terra and Luna, each model used cumulative calls of 7, 14, 21, 28, 35, 42 for repeated discovery, versus 7 throughout discovery plus replay.](docs/benchmarks/228-shared-calls.svg)
+![Sonnet 5.5, order journey, cumulative provider-reported cost over six runs: discovering every run reaches $0.206, while discovering once and replaying stays at $0.033.](docs/benchmarks/389-sonnet-5-5-cost.svg)
 
-**One order journey, six runs, the same call counts for all five measured models.** The shared lines show per-model counts, not totals or averages: 42 calls for repeated discovery versus 7 for one discovery and five replays. The rename on run 4 needed no healing. Identical call counts do not imply equal cost or quality, or identical results on other journeys.
+**One order journey, six runs.** Seven of the eight measured models used 42 calls for repeated discovery and 7 for one discovery and five replays. Haiku 5.5 used 45 and 8. The rename on run 4 needed no healing. Equal call counts do not imply equal cost or quality, or the same results on other journeys.
 
-[Claude author-reported counts and source](docs/benchmarks/228-claude-calls.json) · [Codex recorded evidence and measurement conditions](docs/benchmarks/228-codex.md). The chart combines existing measurements; no new benchmark was run.
+[Evidence, conditions and reproduction for all eight models](docs/benchmarks/389-current-models.md). Measured on 2026-12-09 with engine 2.9.10.
 
 The following cost tables show six runs per journey and approach. These rename-only runs needed no healing; a separate repair measurement follows below.
 
@@ -126,28 +126,39 @@ The following cost tables show six runs per journey and approach. These rename-o
 
 | Model | Journey | Discover every run | Discover once + replay |
 | --- | --- | ---: | ---: |
-| Sonnet 5 | Navigation | $0.109 · 18 calls | $0.018 · 3 calls |
-| Sonnet 5 | Form save | $0.151 · 24 calls | $0.025 · 4 calls |
-| Sonnet 5 | Login → cart → order | $0.269 · 42 calls | $0.046 · 7 calls |
-| Opus 5 | Navigation | $0.208 · 18 calls | $0.030 · 3 calls |
-| Opus 5 | Form save | $0.255 · 24 calls | $0.042 · 4 calls |
-| Opus 5 | Login → cart → order | $0.463 · 42 calls | $0.077 · 7 calls |
+| Fable 5.2 | Navigation | $0.3222 · 18 calls | $0.0486 · 3 calls |
+| Fable 5.2 | Form save | $0.4106 · 24 calls | $0.0553 · 4 calls |
+| Fable 5.2 | Login → cart → order | $0.8364 · 42 calls | $0.1307 · 7 calls |
+| Opus 5.5 | Navigation | $0.1616 · 18 calls | $0.0244 · 3 calls |
+| Opus 5.5 | Form save | $0.2199 · 24 calls | $0.0349 · 4 calls |
+| Opus 5.5 | Login → cart → order | $0.4172 · 42 calls | $0.0659 · 7 calls |
+| Sonnet 5.5 | Navigation | $0.0811 · 18 calls | $0.0123 · 3 calls |
+| Sonnet 5.5 | Form save | $0.1049 · 24 calls | $0.0137 · 4 calls |
+| Sonnet 5.5 | Login → cart → order | $0.2056 · 42 calls | $0.0326 · 7 calls |
+| Haiku 5.5 | Navigation | $0.0042 · 18 calls | $0.0007 · 3 calls |
+| Haiku 5.5 | Form save | $0.0070 · 26 calls | $0.0010 · 4 calls |
+| Haiku 5.5 | Login → cart → order | $0.0140 · 45 calls | $0.0024 · 8 calls |
 
 **Codex estimated costs**
 
-Codex costs are estimates from recorded tokens assuming OpenAI Standard short-context API rates; the CLI reported neither dollar costs nor a service tier.
+Codex costs are estimates from recorded tokens assuming OpenAI Standard short-context API rates; the CLI reported neither dollar costs nor a service tier. The estimates depend on how much input the provider served from cache in each run, so compare the call counts between the two approaches first.
 
 | Model | Journey | Discover every run | Discover once + replay |
 | --- | --- | ---: | ---: |
-| GPT-5.6 Sol | Navigation | ~$0.8002 · 18 calls | ~$0.0880 · 3 calls |
-| GPT-5.6 Sol | Form save | ~$0.6905 · 24 calls | ~$0.0826 · 4 calls |
-| GPT-5.6 Sol | Login → cart → order | ~$1.1513 · 42 calls | ~$0.1502 · 7 calls |
-| GPT-5.6 Terra | Navigation | ~$0.2540 · 18 calls | ~$0.0391 · 3 calls |
-| GPT-5.6 Terra | Form save | ~$0.1935 · 24 calls | ~$0.0313 · 4 calls |
-| GPT-5.6 Terra | Login → cart → order | ~$0.3788 · 42 calls | ~$0.0566 · 7 calls |
-| GPT-5.6 Luna | Navigation | ~$0.0276 · 18 calls | ~$0.0020 · 3 calls |
-| GPT-5.6 Luna | Form save | ~$0.0297 · 30 calls | ~$0.0042 · 4 calls |
-| GPT-5.6 Luna | Login → cart → order | ~$0.0407 · 42 calls | ~$0.0049 · 7 calls |
+| GPT-6.2 Astra | Navigation | ~$2.1340 · 18 calls | ~$0.0627 · 3 calls |
+| GPT-6.2 Astra | Form save | ~$2.3895 · 24 calls | ~$0.3405 · 4 calls |
+| GPT-6.2 Astra | Login → cart → order | ~$2.1804 · 42 calls | ~$0.4185 · 7 calls |
+| GPT-6.2 Sol | Navigation | ~$0.3970 · 18 calls | ~$0.0830 · 3 calls |
+| GPT-6.2 Sol | Form save | ~$0.4195 · 24 calls | ~$0.0526 · 4 calls |
+| GPT-6.2 Sol | Login → cart → order | ~$0.6230 · 42 calls | ~$0.0881 · 7 calls |
+| GPT-6.1 Terra | Navigation | ~$0.0492 · 18 calls | ~$0.0082 · 3 calls |
+| GPT-6.1 Terra | Form save | ~$0.0655 · 24 calls | ~$0.0109 · 4 calls |
+| GPT-6.1 Terra | Login → cart → order | ~$0.1256 · 42 calls | ~$0.0209 · 7 calls |
+| GPT-6 Luna | Navigation | ~$0.0163 · 18 calls | ~$0.0042 · 3 calls |
+| GPT-6 Luna | Form save | ~$0.0170 · 24 calls | ~$0.0038 · 4 calls |
+| GPT-6 Luna | Login → cart → order | ~$0.0274 · 42 calls | ~$0.0039 · 7 calls |
+
+The GPT-6.1 Terra rows are from the second run of its schedule. In the first run the provider refused one discovery with a capacity error, so 35 of 36 attempts passed and that run has no estimate. Both runs are in the evidence. Every other model passed 36 of 36.
 
 ## Measured self-heal
 
@@ -157,20 +168,25 @@ In a separate six-run order journey, the **Place order button becomes a link on 
 
 | Model | Discovery (run 1) | Repair (run 4) | Replays after repair (runs 5–6) |
 | --- | ---: | ---: | ---: |
-| Sonnet 5 | $0.042799 · 7 calls | $0.006370 · 1 call | 2/2 pass · 0 calls |
-| Opus 5 | $0.087434 · 7 calls | $0.013444 · 1 call | 2/2 pass · 0 calls |
+| Fable 5.2 | $0.138248 · 7 calls | $0.022112 · 1 call | 2/2 pass · 0 calls |
+| Opus 5.5 | $0.066671 · 7 calls | $0.011040 · 1 call | 2/2 pass · 0 calls |
+| Sonnet 5.5 | $0.033051 · 7 calls | $0.005544 · 1 call | 2/2 pass · 0 calls |
+| Haiku 5.5 | $0.002502 · 8 calls | $0.000299 · 1 call | 2/2 pass · 0 calls |
 
 **Codex estimated costs**
 
 | Model | Discovery (run 1) | Repair (run 4) | Replays after repair (runs 5–6) |
 | --- | ---: | ---: | ---: |
-| GPT-5.6 Sol | ~$0.237219 · 7 calls | ~$0.045860 · 1 call | 2/2 pass · 0 calls |
-| GPT-5.6 Terra | ~$0.056860 · 7 calls | ~$0.006834 · 1 call | 2/2 pass · 0 calls |
-| GPT-5.6 Luna | ~$0.008757 · 7 calls | ~$0.000582 · 1 call | 2/2 pass · 0 calls |
+| GPT-6.2 Astra | ~$0.290894 · 7 calls | ~$0.017262 · 1 call | 2/2 pass · 0 calls |
+| GPT-6.2 Sol | ~$0.108281 · 7 calls | ~$0.020010 · 1 call | 2/2 pass · 0 calls |
+| GPT-6.1 Terra | ~$0.020908 · 7 calls | ~$0.002271 · 1 call | 2/2 pass · 0 calls |
+| GPT-6 Luna | ~$0.005399 · 7 calls | ~$0.000285 · 1 call | 2/2 pass · 0 calls |
 
-Claude dollar amounts are provider-reported. Codex amounts are estimates from recorded tokens using OpenAI Standard short-context API rates; the CLI reported neither dollar costs nor a service tier. In this schedule, each model uses **42 calls discovering every run, or 8 discovering once and healing once**. All five repairs succeed and all ten replays after repair use zero calls.
+Claude dollar amounts are provider-reported. Codex amounts are estimates from recorded tokens using OpenAI Standard short-context API rates; the CLI reported neither dollar costs nor a service tier. In this schedule, seven models use **42 calls discovering every run, or 8 discovering once and healing once**. Haiku 5.5 uses 45 and 9. All eight repairs succeed and all sixteen replays after repair use zero calls.
 
-This measures one locator change, with the order verified by the fixture's order count; it does not measure `waitFor` repair or a general repair success rate. [Claude evidence](docs/benchmarks/230-claude.md) · [GPT evidence and reproduction](docs/benchmarks/230-codex.md).
+This measures one locator change, with the order verified by the fixture's order count; it does not measure `waitFor` repair or a general repair success rate. [Evidence and reproduction](docs/benchmarks/389-current-models.md#repair-schedule).
+
+Earlier measurements with Sonnet 5, Opus 5 and GPT-5.6 Sol, Terra and Luna stay published: [rename schedule](docs/benchmarks/228-codex.md), [Claude repairs](docs/benchmarks/230-claude.md) and [GPT repairs](docs/benchmarks/230-codex.md).
 
 ## Features
 

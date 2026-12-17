@@ -1,0 +1,5660 @@
+{
+  "description": "Generated subset of raw bench/results reports for #230. Absolute paths, stack traces and provider ledger entries are omitted; every kept field has its reported value. `sources` holds the SHA-256 of each original file. A cost run's records carry the hash of the scenario they replayed and the hash of the scenario they saved, so a run after a repair can be matched to the repair it used.",
+  "generatedBy": "docs/benchmarks/230-evidence.mjs distill",
+  "measurements": [
+    {
+      "label": "luna-pilot",
+      "kind": "cost-comparison",
+      "directory": "heal-pilot-luna-1",
+      "sources": {
+        "results.json": "13f8ac2a86437d716e1c2e9e63df5e656b195f96986f2a83ce23b39e4e0839d9",
+        "results.md": "45d0fb35d57f3f7f443d4add350f1f9a80198aeef8c1ef9f94a85d8abfa69a7e"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "codex-cli 0.173.0-alpha.4.1"
+      },
+      "configHash": "e4152db4b21764eee4ff40621035e60e8a5ccd6069ba7cc1adff3049849b375b",
+      "startedAt": "2026-12-09T10:25:48.962Z",
+      "finishedAt": "2026-12-09T10:27:06.582Z",
+      "requested": 3,
+      "attempted": 3,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "codex",
+          "model": "gpt-6-luna",
+          "reasoningEffort": "medium",
+          "budgetMode": "calls",
+          "maxCalls": 40
+        },
+        "runs": 3,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 8,
+        "measuredCostUsd": 0,
+        "costComplete": false,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "cairn": {
+              "attempted": 3,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 7,
+                  "tokens": 112937,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 16170,
+                  "costUsd": null,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 1,
+              "repairs": 1,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 112937,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 129107,
+                  "calls": 1
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 129107,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": null,
+          "costMeasured": true,
+          "comparable": false,
+          "comparableNote": "a comparison needs both arms",
+          "runs": 3
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "45eb7fd0ef74067044c2d85daf442659125fac7ccade5486b5e33ac640c4fe2a",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 78871,
+            "outputTokens": 274,
+            "cacheReadTokens": 33792,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 60814.314834000004,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "68f6ab1e7ae548b4996bf52eea6bde59d9bc216d0d8f73c3af7c1ebe44056cc3",
+          "replayedScenarioHash": "45eb7fd0ef74067044c2d85daf442659125fac7ccade5486b5e33ac640c4fe2a",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 16158,
+            "outputTokens": 12,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 16158,
+            "outputTokens": 12,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 11812.186917000006,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "68f6ab1e7ae548b4996bf52eea6bde59d9bc216d0d8f73c3af7c1ebe44056cc3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4986.490166000003,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-1.skill.json",
+          "scenarioHash": "68f6ab1e7ae548b4996bf52eea6bde59d9bc216d0d8f73c3af7c1ebe44056cc3",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:57568",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 40,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:57568/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57568/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57568/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57568/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:57568/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57568/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:57568/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57568/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57568/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "45eb7fd0ef74067044c2d85daf442659125fac7ccade5486b5e33ac640c4fe2a",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:57568",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 40,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:57568/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57568/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57568/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:57568/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:57568/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57568/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:57568/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57568/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:57568/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "astra",
+      "kind": "cost-comparison",
+      "directory": "heal-gpt-6.2-astra-1",
+      "sources": {
+        "results.json": "067b673de460eeebaa5fe02fc119d730ad614f03a15ab9f8f2c9775e61b41980",
+        "results.md": "cf178efb2c00d2867c0d1e0fe59aa70295bc2229ff84111fdb7a40da90c8b2d6"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "codex-cli 0.173.0-alpha.4.1"
+      },
+      "configHash": "57993dd06fb83593467be0b81b7c9079b874f4db7ae8417ec09c16853faae37d",
+      "startedAt": "2026-12-09T10:43:52.347Z",
+      "finishedAt": "2026-12-09T10:52:01.670Z",
+      "requested": 12,
+      "attempted": 12,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "agent",
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v1",
+          "v1",
+          "v3",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "codex",
+          "model": "gpt-6.2-astra",
+          "reasoningEffort": "medium",
+          "budgetMode": "calls",
+          "maxCalls": 160
+        },
+        "runs": 6,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 50,
+        "measuredCostUsd": 0,
+        "costComplete": false,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "agent": {
+              "attempted": 6,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 6,
+                  "passed": 6,
+                  "calls": 42,
+                  "tokens": 789522,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null,
+                  "refrozen": 0
+                },
+                "replay": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 6,
+              "runsWithoutCalls": 0,
+              "repairs": 0,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 131585,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 263171,
+                  "calls": 7
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 394764,
+                  "calls": 7
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0,
+                  "tokens": 526329,
+                  "calls": 7
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0,
+                  "tokens": 657921,
+                  "calls": 7
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0,
+                  "tokens": 789522,
+                  "calls": 7
+                }
+              ]
+            },
+            "cairn": {
+              "attempted": 6,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 7,
+                  "tokens": 131585,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 18161,
+                  "costUsd": null,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 4,
+                  "passed": 4,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 4,
+              "repairs": 1,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 131585,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 131585,
+                  "calls": 0
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 131585,
+                  "calls": 0
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0,
+                  "tokens": 149746,
+                  "calls": 1
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0,
+                  "tokens": 149746,
+                  "calls": 0
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0,
+                  "tokens": 149746,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": null,
+          "costMeasured": true,
+          "comparable": false,
+          "comparableNote": "a run's cost was never reported",
+          "runs": 6
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13042,
+            "outputTokens": 271,
+            "cacheReadTokens": 118272,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 63232.266875,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13048,
+            "outputTokens": 266,
+            "cacheReadTokens": 118272,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 68023.77470800001,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 46857,
+            "outputTokens": 256,
+            "cacheReadTokens": 84480,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 63820.02683399999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 46833,
+            "outputTokens": 252,
+            "cacheReadTokens": 84480,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 64851.791750000004,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 19315,
+            "outputTokens": 277,
+            "cacheReadTokens": 112000,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 63410.17641699998,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 46844,
+            "outputTokens": 277,
+            "cacheReadTokens": 84480,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 65823.29699999996,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "b719ae38b87aa2a9389d54080d3949b2ce075e424cc651df36b2190132cd2c29",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 29938,
+            "outputTokens": 271,
+            "cacheReadTokens": 101376,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 67735.45966699999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "b719ae38b87aa2a9389d54080d3949b2ce075e424cc651df36b2190132cd2c29",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5110.044958000013,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "b719ae38b87aa2a9389d54080d3949b2ce075e424cc651df36b2190132cd2c29",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4941.877875000006,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "ac337ef4804bbfe0193af5bbd81dc51ed203f140415ce2e836a00d5333283eb4",
+          "replayedScenarioHash": "b719ae38b87aa2a9389d54080d3949b2ce075e424cc651df36b2190132cd2c29",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 1253,
+            "outputTokens": 12,
+            "cacheReadTokens": 16896
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 1253,
+            "outputTokens": 12,
+            "cacheReadTokens": 16896,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 12590.60029099998,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "ac337ef4804bbfe0193af5bbd81dc51ed203f140415ce2e836a00d5333283eb4",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4834.2038750000065,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "ac337ef4804bbfe0193af5bbd81dc51ed203f140415ce2e836a00d5333283eb4",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4940.756457999989,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-3.skill.json",
+          "scenarioHash": "ac337ef4804bbfe0193af5bbd81dc51ed203f140415ce2e836a00d5333283eb4",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:52429",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.2-astra",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:52429/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:52429/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:52429/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:52429/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:52429/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:52429/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:52429/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:52429/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:52429/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "b719ae38b87aa2a9389d54080d3949b2ce075e424cc651df36b2190132cd2c29",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:52429",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.2-astra",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:52429/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:52429/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:52429/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:52429/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:52429/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:52429/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:52429/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:52429/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:52429/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "astra-replay-v1",
+      "kind": "reliability",
+      "directory": "heal-gpt-6.2-astra-1-replay-v1",
+      "sources": {
+        "results.json": "3545737d95a42e1d654277400d788f63ee31c724d002aad09f9da28c8ff244d1",
+        "results.md": "7255d8b6d54954bdd3b3fb34f51041a945785bafb08cb77e1970d2cecc7108b9"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "0263213e68960ca7db021c898f1d7057fc599454e70370073dff75c965137d70",
+      "startedAt": "2026-12-09T10:52:01.979Z",
+      "finishedAt": "2026-12-09T10:52:06.779Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v1",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 0,
+          "failureRate": 0
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": true,
+          "journey": true,
+          "verdict": true,
+          "proof": {
+            "grade": "work",
+            "discriminating": 4,
+            "vacuous": 0,
+            "work": 3,
+            "arrival": 1,
+            "guards": 2
+          },
+          "failure": null,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "b719ae38b87aa2a9389d54080d3949b2ce075e424cc651df36b2190132cd2c29",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.2-astra",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 4798.775958,
+          "error": null,
+          "engineVerdict": {
+            "passed": true,
+            "proof": {
+              "grade": "work",
+              "discriminating": 4,
+              "vacuous": 0,
+              "work": 3,
+              "arrival": 1,
+              "guards": 2
+            }
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "astra-replay-v3",
+      "kind": "reliability",
+      "directory": "heal-gpt-6.2-astra-1-replay-v3",
+      "sources": {
+        "results.json": "b739fd34617fcbb23285e79f6a49e7e1742011a2eef1b000f6eb01b959129c3f",
+        "results.md": "cd3ee8dfe77f835e9bf23402580bbe067c787c2bcfb1f0b81ed27383fc6a0cf8"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "a24677fc0264331e86f85ae00483ffa9eb250cc0cce84d11358480f3169f4f40",
+      "startedAt": "2026-12-09T10:52:07.041Z",
+      "finishedAt": "2026-12-09T10:52:12.616Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v3",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 1,
+          "failureRate": 1
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": false,
+          "journey": false,
+          "verdict": false,
+          "proof": null,
+          "failure": "script",
+          "oracle": {
+            "complete": false,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 0
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "b719ae38b87aa2a9389d54080d3949b2ce075e424cc651df36b2190132cd2c29",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.2-astra",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5574.4495,
+          "error": null,
+          "engineVerdict": {
+            "passed": false,
+            "detail": "step 6/6 blocked: no element matching {\"text\":\"Place order\",\"role\":\"button\",\"index\":0}",
+            "failure": "script"
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "sol",
+      "kind": "cost-comparison",
+      "directory": "heal-gpt-6.2-sol-1",
+      "sources": {
+        "results.json": "ab84f4c8fa892dd0e1885167a3967b9c7fd9d868c9e3f4e62e168d8ba8c28bd1",
+        "results.md": "3d9622ba37a3fa22ff2a4abc5bd5d7e6f8659710b5b974f691c74d8b9cecc77f"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "codex-cli 0.173.0-alpha.4.1"
+      },
+      "configHash": "981f6bee697c1ba40b30ca58efa500e4c2bf1d1dcba9af48bd9c84cf2fb3ed2e",
+      "startedAt": "2026-12-09T10:42:32.377Z",
+      "finishedAt": "2026-12-09T10:50:01.703Z",
+      "requested": 12,
+      "attempted": 12,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "agent",
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v1",
+          "v1",
+          "v3",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "codex",
+          "model": "gpt-6.2-sol",
+          "reasoningEffort": "medium",
+          "budgetMode": "calls",
+          "maxCalls": 160
+        },
+        "runs": 6,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 50,
+        "measuredCostUsd": 0,
+        "costComplete": false,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "agent": {
+              "attempted": 6,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 6,
+                  "passed": 6,
+                  "calls": 42,
+                  "tokens": 869004,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null,
+                  "refrozen": 0
+                },
+                "replay": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 6,
+              "runsWithoutCalls": 0,
+              "repairs": 0,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 144826,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 289657,
+                  "calls": 7
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 434524,
+                  "calls": 7
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0,
+                  "tokens": 579361,
+                  "calls": 7
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0,
+                  "tokens": 724176,
+                  "calls": 7
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0,
+                  "tokens": 869004,
+                  "calls": 7
+                }
+              ]
+            },
+            "cairn": {
+              "attempted": 6,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 7,
+                  "tokens": 144827,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 20050,
+                  "costUsd": null,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 4,
+                  "passed": 4,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 4,
+              "repairs": 1,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 144827,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 144827,
+                  "calls": 0
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 144827,
+                  "calls": 0
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0,
+                  "tokens": 164877,
+                  "calls": 1
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0,
+                  "tokens": 164877,
+                  "calls": 0
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0,
+                  "tokens": 164877,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": null,
+          "costMeasured": true,
+          "comparable": false,
+          "comparableNote": "a run's cost was never reported",
+          "runs": 6
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 29249,
+            "outputTokens": 249,
+            "cacheReadTokens": 115328,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 59039.047750000005,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 48069,
+            "outputTokens": 250,
+            "cacheReadTokens": 96512,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 58805.854708000006,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 45645,
+            "outputTokens": 278,
+            "cacheReadTokens": 98944,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 60074.27662500001,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 29257,
+            "outputTokens": 252,
+            "cacheReadTokens": 115328,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 59397.101792,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 21045,
+            "outputTokens": 250,
+            "cacheReadTokens": 123520,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 60607.25566700002,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 45637,
+            "outputTokens": 247,
+            "cacheReadTokens": 98944,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 60450.27420799999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "de3f63e4afadf39096fff4e9fc93743cfe8c0608cbce128294dbbb4f97b6205d",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 48065,
+            "outputTokens": 250,
+            "cacheReadTokens": 96512,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 59446.47074999998,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "de3f63e4afadf39096fff4e9fc93743cfe8c0608cbce128294dbbb4f97b6205d",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5059.059084000008,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "de3f63e4afadf39096fff4e9fc93743cfe8c0608cbce128294dbbb4f97b6205d",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4759.076875000028,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "95543f80c189896b6b5684fd1bf59df232fc0d1da338c79141e3db996a606cde",
+          "replayedScenarioHash": "de3f63e4afadf39096fff4e9fc93743cfe8c0608cbce128294dbbb4f97b6205d",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 9414,
+            "outputTokens": 12,
+            "cacheReadTokens": 10624
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 9414,
+            "outputTokens": 12,
+            "cacheReadTokens": 10624,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 11804.596499999985,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "95543f80c189896b6b5684fd1bf59df232fc0d1da338c79141e3db996a606cde",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4946.830707999994,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "95543f80c189896b6b5684fd1bf59df232fc0d1da338c79141e3db996a606cde",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4926.892374999996,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-3.skill.json",
+          "scenarioHash": "95543f80c189896b6b5684fd1bf59df232fc0d1da338c79141e3db996a606cde",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:51508",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.2-sol",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:51508/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:51508/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:51508/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:51508/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:51508/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:51508/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:51508/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:51508/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:51508/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "de3f63e4afadf39096fff4e9fc93743cfe8c0608cbce128294dbbb4f97b6205d",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:51508",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.2-sol",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:51508/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:51508/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:51508/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:51508/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:51508/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:51508/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:51508/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:51508/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:51508/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "sol-replay-v1",
+      "kind": "reliability",
+      "directory": "heal-gpt-6.2-sol-1-replay-v1",
+      "sources": {
+        "results.json": "fcaca77b505b4eb30c9377c864e3cc5adc84c039ed1659284a4aad34e5b6d39a",
+        "results.md": "ee79b166cebb9b278a525f46a21a35b73393b1376856c182fa293bde19fc0901"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "506e2855fa74206bc9bf8d2fba0e6438496d71404635d2488e4728a41f2b60ec",
+      "startedAt": "2026-12-09T10:50:02.022Z",
+      "finishedAt": "2026-12-09T10:50:06.860Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v1",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 0,
+          "failureRate": 0
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": true,
+          "journey": true,
+          "verdict": true,
+          "proof": {
+            "grade": "work",
+            "discriminating": 4,
+            "vacuous": 0,
+            "work": 3,
+            "arrival": 1,
+            "guards": 2
+          },
+          "failure": null,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "de3f63e4afadf39096fff4e9fc93743cfe8c0608cbce128294dbbb4f97b6205d",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.2-sol",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 4837.843124999999,
+          "error": null,
+          "engineVerdict": {
+            "passed": true,
+            "proof": {
+              "grade": "work",
+              "discriminating": 4,
+              "vacuous": 0,
+              "work": 3,
+              "arrival": 1,
+              "guards": 2
+            }
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "sol-replay-v3",
+      "kind": "reliability",
+      "directory": "heal-gpt-6.2-sol-1-replay-v3",
+      "sources": {
+        "results.json": "c501ea564de9d3a2240e6dbf0ceccd53194d58dc1e1bbaa54d606579a44e85c0",
+        "results.md": "1141666ef9aba35422bd1952d1a45d4f8aba23ac457051d52209ab59021a9d61"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "cb1f346f7008018c1eaf1d2d5390d1b19c5fe62f7b3c73fdf9320da05d6242d8",
+      "startedAt": "2026-12-09T10:50:07.118Z",
+      "finishedAt": "2026-12-09T10:50:12.695Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v3",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 1,
+          "failureRate": 1
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": false,
+          "journey": false,
+          "verdict": false,
+          "proof": null,
+          "failure": "script",
+          "oracle": {
+            "complete": false,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 0
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "de3f63e4afadf39096fff4e9fc93743cfe8c0608cbce128294dbbb4f97b6205d",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.2-sol",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5576.969542000001,
+          "error": null,
+          "engineVerdict": {
+            "passed": false,
+            "detail": "step 6/6 blocked: no element matching {\"text\":\"Place order\",\"role\":\"button\",\"index\":0}",
+            "failure": "script"
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "terra",
+      "kind": "cost-comparison",
+      "directory": "heal-gpt-6.1-terra-1",
+      "sources": {
+        "results.json": "3255134007e1ce2e2d3f89cc9bb1feeb84fc093b55ee061b01410e40f6c3b67f",
+        "results.md": "c89308d81ef98c7b44589d291034b45bb8a5b53c8d4c2f03a4f874b8895e7b92"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "codex-cli 0.173.0-alpha.4.1"
+      },
+      "configHash": "af8efea68edfd40f3988136c1d9b802ed167c096410ba9bf9a29ddeb7489b6ed",
+      "startedAt": "2026-12-09T11:08:32.335Z",
+      "finishedAt": "2026-12-09T11:16:01.424Z",
+      "requested": 12,
+      "attempted": 12,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "agent",
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v1",
+          "v1",
+          "v3",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "codex",
+          "model": "gpt-6.1-terra",
+          "reasoningEffort": "medium",
+          "budgetMode": "calls",
+          "maxCalls": 160
+        },
+        "runs": 6,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 50,
+        "measuredCostUsd": 0,
+        "costComplete": false,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "agent": {
+              "attempted": 6,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 6,
+                  "passed": 6,
+                  "calls": 42,
+                  "tokens": 809425,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null,
+                  "refrozen": 0
+                },
+                "replay": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 6,
+              "runsWithoutCalls": 0,
+              "repairs": 0,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 134902,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 269790,
+                  "calls": 7
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 404705,
+                  "calls": 7
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0,
+                  "tokens": 539616,
+                  "calls": 7
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0,
+                  "tokens": 674523,
+                  "calls": 7
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0,
+                  "tokens": 809425,
+                  "calls": 7
+                }
+              ]
+            },
+            "cairn": {
+              "attempted": 6,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 7,
+                  "tokens": 134892,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 18639,
+                  "costUsd": null,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 4,
+                  "passed": 4,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 4,
+              "repairs": 1,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 134892,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 134892,
+                  "calls": 0
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 134892,
+                  "calls": 0
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0,
+                  "tokens": 153531,
+                  "calls": 1
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0,
+                  "tokens": 153531,
+                  "calls": 0
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0,
+                  "tokens": 153531,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": null,
+          "costMeasured": true,
+          "comparable": false,
+          "comparableNote": "a run's cost was never reported",
+          "runs": 6
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13708,
+            "outputTokens": 234,
+            "cacheReadTokens": 120960,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 57880.150041,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13696,
+            "outputTokens": 232,
+            "cacheReadTokens": 120960,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 57300.102625,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13719,
+            "outputTokens": 236,
+            "cacheReadTokens": 120960,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 64162.20720800001,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13716,
+            "outputTokens": 235,
+            "cacheReadTokens": 120960,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 59225.401417000015,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13705,
+            "outputTokens": 242,
+            "cacheReadTokens": 120960,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 60398.43604199999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13710,
+            "outputTokens": 232,
+            "cacheReadTokens": 120960,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 59608.248250000004,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "58408b0fab2664898db11feb953e424dbf3e375d4b2aaa38fa8509c79ca4a80c",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13700,
+            "outputTokens": 232,
+            "cacheReadTokens": 120960,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 58421.728208000015,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "58408b0fab2664898db11feb953e424dbf3e375d4b2aaa38fa8509c79ca4a80c",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5186.828208999999,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "58408b0fab2664898db11feb953e424dbf3e375d4b2aaa38fa8509c79ca4a80c",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4873.825624999998,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "8a579ccdae5cb9f2661638c8a7270986aa1b0e13462b7f4c606d306cf05c313b",
+          "replayedScenarioHash": "58408b0fab2664898db11feb953e424dbf3e375d4b2aaa38fa8509c79ca4a80c",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 1347,
+            "outputTokens": 12,
+            "cacheReadTokens": 17280
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 1347,
+            "outputTokens": 12,
+            "cacheReadTokens": 17280,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 12203.983834000013,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "8a579ccdae5cb9f2661638c8a7270986aa1b0e13462b7f4c606d306cf05c313b",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4858.201208000013,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "8a579ccdae5cb9f2661638c8a7270986aa1b0e13462b7f4c606d306cf05c313b",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4954.725916999974,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-3.skill.json",
+          "scenarioHash": "8a579ccdae5cb9f2661638c8a7270986aa1b0e13462b7f4c606d306cf05c313b",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:64119",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.1-terra",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:64119/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64119/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64119/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64119/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:64119/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64119/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:64119/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64119/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64119/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "58408b0fab2664898db11feb953e424dbf3e375d4b2aaa38fa8509c79ca4a80c",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:64119",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.1-terra",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:64119/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64119/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64119/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:64119/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:64119/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64119/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:64119/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64119/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:64119/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "terra-replay-v1",
+      "kind": "reliability",
+      "directory": "heal-gpt-6.1-terra-1-replay-v1",
+      "sources": {
+        "results.json": "34f5172fcad3a529936daea44d7fef5108e5879dac512c9c799d0952b053c776",
+        "results.md": "9dd228d13815673902c6a450878438b8b4b977b86662374e2183a8c74df31b62"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "0b8daf978fd242b075bad2d8e793d8ad61675696d4eb3c4c442548d934e212a0",
+      "startedAt": "2026-12-09T11:16:01.744Z",
+      "finishedAt": "2026-12-09T11:16:06.601Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v1",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 0,
+          "failureRate": 0
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": true,
+          "journey": true,
+          "verdict": true,
+          "proof": {
+            "grade": "work",
+            "discriminating": 4,
+            "vacuous": 0,
+            "work": 3,
+            "arrival": 1,
+            "guards": 2
+          },
+          "failure": null,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "58408b0fab2664898db11feb953e424dbf3e375d4b2aaa38fa8509c79ca4a80c",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.1-terra",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 4855.585417,
+          "error": null,
+          "engineVerdict": {
+            "passed": true,
+            "proof": {
+              "grade": "work",
+              "discriminating": 4,
+              "vacuous": 0,
+              "work": 3,
+              "arrival": 1,
+              "guards": 2
+            }
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "terra-replay-v3",
+      "kind": "reliability",
+      "directory": "heal-gpt-6.1-terra-1-replay-v3",
+      "sources": {
+        "results.json": "87cc8fedfd5424af3ac36664311ccc89516b37a4013917ee5c202752e469e607",
+        "results.md": "7a73823715f29b60990d792cac0c74cd983fc48a38a57aaf9bbf5c29b95e88c3"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "8153b10a0c7c95b3e4cdf3a583526560c9eac4895d53a8d52929d988f2fb5457",
+      "startedAt": "2026-12-09T11:16:06.850Z",
+      "finishedAt": "2026-12-09T11:16:12.469Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v3",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 1,
+          "failureRate": 1
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": false,
+          "journey": false,
+          "verdict": false,
+          "proof": null,
+          "failure": "script",
+          "oracle": {
+            "complete": false,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 0
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "58408b0fab2664898db11feb953e424dbf3e375d4b2aaa38fa8509c79ca4a80c",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6.1-terra",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5618.224458000001,
+          "error": null,
+          "engineVerdict": {
+            "passed": false,
+            "detail": "step 6/6 blocked: no element matching {\"text\":\"Place order\",\"role\":\"button\",\"index\":0}",
+            "failure": "script"
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "luna",
+      "kind": "cost-comparison",
+      "directory": "heal-gpt-6-luna-1",
+      "sources": {
+        "results.json": "0c1c7d2e9fd5cfd5c1cad92a629cd3353df10f6bf4354c8f026f556c2348efb8",
+        "results.md": "a80320c93b3585cbf8e7c89e6fb0292c327fbaa74928e015449c588798af4a54"
+      },
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": "codex-cli 0.173.0-alpha.4.1"
+      },
+      "configHash": "f916c2fa0558e13029b6264e339543b5f23c0a9a4f4c89a89fd73b5545061383",
+      "startedAt": "2026-12-09T11:05:06.277Z",
+      "finishedAt": "2026-12-09T11:12:52.429Z",
+      "requested": 12,
+      "attempted": 12,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "mode": "cost",
+        "tiers": [
+          "stateful"
+        ],
+        "arms": [
+          "agent",
+          "cairn"
+        ],
+        "fixtureVersions": [
+          "v1",
+          "v1",
+          "v1",
+          "v3",
+          "v3",
+          "v3"
+        ],
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "llm": {
+          "source": "llm",
+          "backend": "codex",
+          "model": "gpt-6-luna",
+          "reasoningEffort": "medium",
+          "budgetMode": "calls",
+          "maxCalls": 160
+        },
+        "runs": 6,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": {
+        "calls": 50,
+        "measuredCostUsd": 0,
+        "costComplete": false,
+        "stopReason": null
+      },
+      "summaries": [
+        {
+          "tier": "stateful",
+          "arms": {
+            "agent": {
+              "attempted": 6,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 6,
+                  "passed": 6,
+                  "calls": 42,
+                  "tokens": 723149,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null,
+                  "refrozen": 0
+                },
+                "replay": {
+                  "runs": 0,
+                  "passed": 0,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 6,
+              "runsWithoutCalls": 0,
+              "repairs": 0,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 117678,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 235393,
+                  "calls": 7
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 353119,
+                  "calls": 7
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0,
+                  "tokens": 487747,
+                  "calls": 7
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0,
+                  "tokens": 605450,
+                  "calls": 7
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0,
+                  "tokens": 723149,
+                  "calls": 7
+                }
+              ]
+            },
+            "cairn": {
+              "attempted": 6,
+              "models": null,
+              "phases": {
+                "discovery": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 7,
+                  "tokens": 134563,
+                  "costUsd": null
+                },
+                "repair": {
+                  "runs": 1,
+                  "passed": 1,
+                  "calls": 1,
+                  "tokens": 16168,
+                  "costUsd": null,
+                  "refrozen": 1
+                },
+                "replay": {
+                  "runs": 4,
+                  "passed": 4,
+                  "calls": 0,
+                  "tokens": 0,
+                  "costUsd": null
+                }
+              },
+              "failures": 0,
+              "runsWithCalls": 2,
+              "runsWithoutCalls": 4,
+              "repairs": 1,
+              "costComplete": false,
+              "tokensComplete": true,
+              "cumulative": [
+                {
+                  "index": 0,
+                  "costUsd": 0,
+                  "tokens": 134563,
+                  "calls": 7
+                },
+                {
+                  "index": 1,
+                  "costUsd": 0,
+                  "tokens": 134563,
+                  "calls": 0
+                },
+                {
+                  "index": 2,
+                  "costUsd": 0,
+                  "tokens": 134563,
+                  "calls": 0
+                },
+                {
+                  "index": 3,
+                  "costUsd": 0,
+                  "tokens": 150731,
+                  "calls": 1
+                },
+                {
+                  "index": 4,
+                  "costUsd": 0,
+                  "tokens": 150731,
+                  "calls": 0
+                },
+                {
+                  "index": 5,
+                  "costUsd": 0,
+                  "tokens": 150731,
+                  "calls": 0
+                }
+              ]
+            }
+          },
+          "crossover": null,
+          "costMeasured": true,
+          "comparable": false,
+          "comparableNote": "a run's cost was never reported",
+          "runs": 6
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13475,
+            "outputTokens": 267,
+            "cacheReadTokens": 103936,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 57396.613125,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 28303,
+            "outputTokens": 324,
+            "cacheReadTokens": 89088,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 59583.526875,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13494,
+            "outputTokens": 296,
+            "cacheReadTokens": 103936,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 63266.998292000004,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13711,
+            "outputTokens": 341,
+            "cacheReadTokens": 120576,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 60752.73087500001,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 19885,
+            "outputTokens": 282,
+            "cacheReadTokens": 97536,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 66382.34916700004,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "agent",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": null,
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 13471,
+            "outputTokens": 292,
+            "cacheReadTokens": 103936,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 62698.495167000045,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 0,
+          "fixtureVersion": "v1",
+          "action": "discover",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "5cd391266221f32e81304f342ed142367940f31dc2b55687a8dbfda9b5717846",
+          "replayedScenarioHash": null,
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": null,
+          "observedUsage": {
+            "llmCalls": 7,
+            "measuredCalls": 7,
+            "partialCalls": 0,
+            "inputTokens": 43378,
+            "outputTokens": 305,
+            "cacheReadTokens": 90880,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 63350.51133300003,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 1,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "5cd391266221f32e81304f342ed142367940f31dc2b55687a8dbfda9b5717846",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 5307.274833999982,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 2,
+          "fixtureVersion": "v1",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "5cd391266221f32e81304f342ed142367940f31dc2b55687a8dbfda9b5717846",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4839.968583000009,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 3,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 1,
+          "refrozen": true,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": "93ab30b5e04843e843e2472517ed387591c7d12ea17b44a96098fe8b996fbc9f",
+          "replayedScenarioHash": "5cd391266221f32e81304f342ed142367940f31dc2b55687a8dbfda9b5717846",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "inputTokens": 1308,
+            "outputTokens": 12,
+            "cacheReadTokens": 14848
+          },
+          "observedUsage": {
+            "llmCalls": 1,
+            "measuredCalls": 1,
+            "partialCalls": 0,
+            "inputTokens": 1308,
+            "outputTokens": 12,
+            "cacheReadTokens": 14848,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 12682.583583,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 4,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "93ab30b5e04843e843e2472517ed387591c7d12ea17b44a96098fe8b996fbc9f",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4874.035999999964,
+          "error": null
+        },
+        {
+          "tier": "stateful",
+          "arm": "cairn",
+          "index": 5,
+          "fixtureVersion": "v3",
+          "action": "replay",
+          "completed": true,
+          "passed": true,
+          "verdict": true,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "healCount": 0,
+          "refrozen": false,
+          "usageComplete": true,
+          "models": null,
+          "scenarioHash": null,
+          "replayedScenarioHash": "93ab30b5e04843e843e2472517ed387591c7d12ea17b44a96098fe8b996fbc9f",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "requestedDelays": {
+            "document": 20,
+            "api": 40
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "partialCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "costUsd": null,
+          "measuredCostUsd": 0,
+          "elapsedMs": 4999.985584000009,
+          "error": null
+        }
+      ],
+      "captures": [
+        {
+          "name": "stateful.repair-3.skill.json",
+          "scenarioHash": "93ab30b5e04843e843e2472517ed387591c7d12ea17b44a96098fe8b996fbc9f",
+          "tier": "stateful",
+          "fixtureVersion": "v3",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureOrigin": "http://127.0.0.1:63055",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:63055/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:63055/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:63055/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:63055/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:63055/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:63055/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:63055/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:63055/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:63055/done"
+              }
+            }
+          ]
+        },
+        {
+          "name": "stateful.skill.json",
+          "scenarioHash": "5cd391266221f32e81304f342ed142367940f31dc2b55687a8dbfda9b5717846",
+          "tier": "stateful",
+          "fixtureVersion": "v1",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureOrigin": "http://127.0.0.1:63055",
+          "source": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "assertions": [
+            {
+              "kind": "no-failed-requests",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "no-console-errors",
+              "origin": "derived",
+              "vacuous": true
+            },
+            {
+              "kind": "navigated",
+              "to": "127.0.0.1:63055/done",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:63055/api/login",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:63055/api/cart",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            },
+            {
+              "kind": "request-status",
+              "urlIncludes": "127.0.0.1:63055/api/order",
+              "status": 200,
+              "method": "POST",
+              "origin": "derived"
+            }
+          ],
+          "steps": [
+            {
+              "kind": "goto",
+              "url": "http://127.0.0.1:63055/login"
+            },
+            {
+              "kind": "type",
+              "target": {
+                "text": "Username",
+                "role": "textbox",
+                "index": 0
+              },
+              "text": "alice"
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Log in",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:63055/products"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Add to cart",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "requestStatus": {
+                  "urlIncludes": "127.0.0.1:63055/api/cart",
+                  "status": 200,
+                  "method": "POST"
+                }
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Cart",
+                "role": "link",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:63055/cart"
+              }
+            },
+            {
+              "kind": "click",
+              "target": {
+                "text": "Place order",
+                "role": "button",
+                "index": 0
+              },
+              "expect": {
+                "url": "127.0.0.1:63055/done"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "luna-replay-v1",
+      "kind": "reliability",
+      "directory": "heal-gpt-6-luna-1-replay-v1",
+      "sources": {
+        "results.json": "5e81968cd7b7ae99142cbb7b7db46ef549e04c62c34d21ea30c74a1a0f7ade4b",
+        "results.md": "2c50feb3f2823525a5fc2c104f2820d5e9f8fc3021c8c603ce0ec3e016757789"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "4d0c975f55f54a698291ba589e739372289ad2026bce6ee7cf6d251298b03a86",
+      "startedAt": "2026-12-09T11:12:52.747Z",
+      "finishedAt": "2026-12-09T11:12:57.625Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v1",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 0,
+          "failureRate": 0
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": true,
+          "journey": true,
+          "verdict": true,
+          "proof": {
+            "grade": "work",
+            "discriminating": 4,
+            "vacuous": 0,
+            "work": 3,
+            "arrival": 1,
+            "guards": 2
+          },
+          "failure": null,
+          "oracle": {
+            "complete": true,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 1
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "5cd391266221f32e81304f342ed142367940f31dc2b55687a8dbfda9b5717846",
+          "fixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 4877.529125,
+          "error": null,
+          "engineVerdict": {
+            "passed": true,
+            "proof": {
+              "grade": "work",
+              "discriminating": 4,
+              "vacuous": 0,
+              "work": 3,
+              "arrival": 1,
+              "guards": 2
+            }
+          }
+        }
+      ],
+      "captures": []
+    },
+    {
+      "label": "luna-replay-v3",
+      "kind": "reliability",
+      "directory": "heal-gpt-6-luna-1-replay-v3",
+      "sources": {
+        "results.json": "bb0d6953dbf6110f59a1b93c53ebf6ba62d6a51853e36f67edeb7acf4b866e7c",
+        "results.md": "8e179d3eeec444c96f7e3371c623576a7fe766948ea6f734dea01dc2da0828d7"
+      },
+      "captureDir": "captures",
+      "engine": {
+        "version": "2.9.10",
+        "commit": "49d995c9a1e5325d630068b5356966164c27841a",
+        "dirty": false,
+        "buildHash": "4602c9d6edbe00e245cd32d5a1e406efcce6866d52b6e1ae2afdc5f58201a8f0"
+      },
+      "runtime": {
+        "node": "v22.23.5",
+        "platform": "darwin",
+        "arch": "arm64",
+        "driverArgs": [
+          "-y",
+          "chrome-devtools-mcp@1.8.0",
+          "--isolated",
+          "--no-page-id-routing",
+          "--headless"
+        ],
+        "chrome": "Google Chrome 158.0.8127.108",
+        "llmCli": null
+      },
+      "configHash": "be54d6610e437434a2cdfb776c54e5f3add2043f49c208efbce42ff8c33b3a56",
+      "startedAt": "2026-12-09T11:12:57.891Z",
+      "finishedAt": "2026-12-09T11:13:03.426Z",
+      "requested": 1,
+      "attempted": 1,
+      "incomplete": false,
+      "stopReason": null,
+      "configuration": {
+        "tiers": [
+          "stateful"
+        ],
+        "fixtureVersion": "v3",
+        "latency": {
+          "document": [
+            0,
+            20
+          ],
+          "api": [
+            0,
+            40
+          ]
+        },
+        "maxSteps": 20,
+        "mode": "replay",
+        "runs": 1,
+        "engineCommit": "49d995c9a1e5325d630068b5356966164c27841a"
+      },
+      "budget": null,
+      "summaries": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "requested": 1,
+          "attempted": 1,
+          "completed": 1,
+          "failures": 1,
+          "failureRate": 1
+        }
+      ],
+      "records": [
+        {
+          "tier": "stateful",
+          "mode": "replay",
+          "index": 0,
+          "completed": true,
+          "passed": false,
+          "journey": false,
+          "verdict": false,
+          "proof": null,
+          "failure": "script",
+          "oracle": {
+            "complete": false,
+            "savedValue": null,
+            "cartCount": 1,
+            "orderCount": 0
+          },
+          "usage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "engineUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0
+          },
+          "observedUsage": {
+            "llmCalls": 0,
+            "measuredCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheCreationTokens": 0
+          },
+          "healCount": 0,
+          "scenarioHash": "5cd391266221f32e81304f342ed142367940f31dc2b55687a8dbfda9b5717846",
+          "fixtureHash": "f9b459bbcfd871fc904ce49319dd54ea84909a0441bccef7c6e16c3a59c84825",
+          "captureFixtureVersion": "v1",
+          "captureFixtureHash": "62a54b68c644cf8e7b96e7b7b077830f2b63b2f8d3721bcae4a3a3b075178ff2",
+          "captureSource": {
+            "source": "llm",
+            "backend": "codex",
+            "model": "gpt-6-luna",
+            "reasoningEffort": "medium",
+            "budgetMode": "calls",
+            "maxCalls": 160,
+            "kind": "llm"
+          },
+          "requestedDelays": {
+            "document": 0,
+            "api": 0
+          },
+          "elapsedMs": 5534.913375,
+          "error": null,
+          "engineVerdict": {
+            "passed": false,
+            "detail": "step 6/6 blocked: no element matching {\"text\":\"Place order\",\"role\":\"button\",\"index\":0}",
+            "failure": "script"
+          }
+        }
+      ],
+      "captures": []
+    }
+  ]
+}

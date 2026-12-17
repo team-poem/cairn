@@ -194,6 +194,13 @@ retain tokens and calls and separately publish dated Standard API-price estimate
 the CLI did not report dollars. A call is a benchmark
 completion invocation, not a count of provider-internal requests or reconnects.
 
+`cost.claude-fable-5-2.json`, `cost.claude-opus-5-5.json`, `cost.claude-sonnet-5-5.json` and
+`cost.claude-haiku-5-5.json`, with `cost.gpt-6.2-astra.json`, `cost.gpt-6.2-sol.json`,
+`cost.gpt-6.1-terra.json` and `cost.gpt-6-luna.json`, repeat the same schedule with current models.
+A `heal.<model>.json` schedule exists for each of them, and `heal.pilot.claude-haiku-5-5.json` and
+`heal.pilot.gpt-6-luna.json` are their pilots. The README numbers come from these schedules. See the
+[measured results and recorded data](../../docs/benchmarks/389-current-models.md).
+
 `--runs` must equal the number of entries in `fixtureVersions`. The shipped
 example is an offline smoke: it changes nothing under the freeze and its
 scripted source spends nothing, so it exercises the arms rather than measuring

@@ -11,7 +11,8 @@ equal quality was not verified. So do not use this to divide dollar values betwe
 general price or quality ranking. Claude's provider-reported amounts and the after-the-fact
 unit-price estimates for Codex are presented in separate tables below.
 
-The README uses one [shared call graph](228-shared-calls.svg) for Claude and Codex because all five
+Until the [current-model measurement](389-current-models.md) replaced it, the README used one
+[shared call graph](228-shared-calls.svg) for Claude and Codex because all five
 models have identical cumulative call counts over the six order-journey runs in each arm.
 Every model goes 42 calls → 7 calls; these are not sums or averages across models, nor evidence of
 equal cost or quality. The historical [Claude](228-claude-calls.svg) and [Codex](228-calls.svg)

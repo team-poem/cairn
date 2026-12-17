@@ -5,7 +5,7 @@
  * never the member discovery happened to select.
  */
 import type { Driver } from "../ports.js";
-import type { Assertion, Evidence, NetworkRequest, Step, Target, WaitUntil } from "../types.js";
+import type { Assertion, CollectionRootCandidate, CollectionTarget, Evidence, NetworkRequest, PageCollectionTarget, Step, Target, WaitUntil } from "../types.js";
 import { BuiltinStepHandler } from "../steps.js";
 import { findRequestStatus } from "../requests.js";
 import { CollectionSelectionError, isLinkCollection, requireReaderSupport, resolveChoiceValues, validateCollectionTarget } from "../collection.js";
@@ -14,18 +14,21 @@ import { validateSelectedItemBinding, type DestinationResourceKey, type LinkDest
   type SelectedItemKey } from "../selected-item-evidence.js";
 import type { OutcomeMark } from "./capture.js";
 import { findUnprovenAction } from "./grounding.js";
+import { preflightPageRoot } from "./collection-roots.js";
 
-export interface DiscoverySelection {
-  version: 1;
+interface SelectionOptions {
   /** Bounded ID the model names to consume this declaration; also the frozen binding's ID. */
   id: string;
-  /** Persisted verbatim. Phase 1 accepts `{ collection }` with `index` or a constant `choice`. */
-  target: Target;
   /** Host-approved post-condition. The freeze derives none from the member discovery selected. */
   expect?: WaitUntil;
   /** Freeze a #327 binding read at this action. Required for a choice. */
   verify?: { source: SelectedItemKey; destination: DestinationResourceKey } | { source: LinkSourceKey; destination: LinkDestinationKey };
 }
+
+export type DiscoverySelection = SelectionOptions & (
+  | { version: 1; target: Target }
+  | { version: 2; target: { collection: PageCollectionTarget } }
+);
 
 const MAX_SELECTIONS = 16;
 
@@ -61,15 +64,21 @@ export function copySelections(value: readonly DiscoverySelection[] | undefined,
     if (!row || typeof row !== "object" || Array.isArray(row)
       || Object.keys(row).some(key => !["version", "id", "target", "expect", "verify"].includes(key)))
       invalid("selection has unsupported fields");
-    if (row.version !== 1 || typeof row.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$/.test(row.id))
-      invalid("selection requires version 1 and a bounded ID");
+    if ((row.version !== 1 && row.version !== 2) || typeof row.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$/.test(row.id))
+      invalid("selection requires version 1 or 2 and a bounded ID");
     if (ids.has(row.id)) invalid("selection IDs must be unique");
     ids.add(row.id);
-    const collection = validateCollectionTarget(row.target as Target);
+    const roots = row.version === 2 ? preflightPageRoot(row.target as Target) : undefined;
+    if (roots && (typeof driver.observeCollectionRoots !== "function" || typeof driver.observeCollectionAtRoot !== "function"))
+      throw new CollectionSelectionError("unsupported", "driver does not provide guarded collection roots");
+    const collection = roots?.named ?? validateCollectionTarget(row.target as Target);
     const target: Target = { collection };
     if (typeof (isLinkCollection(collection) ? driver.observeLinkCollection : driver.observeCollection) !== "function")
       throw new CollectionSelectionError("unsupported", "driver does not provide collection observations");
     requireReaderSupport(driver, collection);
+    if (roots && collection.readerId !== undefined &&
+        !(Array.isArray(driver.collectionRootReaderIds) && driver.collectionRootReaderIds.includes(collection.readerId)))
+      throw new CollectionSelectionError("unsupported", "reader does not support page-chosen collection roots");
     if (collection.choice) {
       if (collection.choice.where.some(predicate => typeof predicate.value !== "string"))
         throw new CollectionSelectionError("unsupported", "discovery does not resolve binding references");
@@ -77,7 +86,8 @@ export function copySelections(value: readonly DiscoverySelection[] | undefined,
       if (typeof driver.clickWithSelectedItemEvidence !== "function")
         throw new CollectionSelectionError("unsupported", "choice requires guarded resource-key dispatch");
     }
-    const out: DiscoverySelection = { version: 1, id: row.id, target };
+    const out: DiscoverySelection = roots ? { version: 2, id: row.id, target: {collection: roots.page} }
+      : { version: 1, id: row.id, target };
     if (row.expect !== undefined) out.expect = copyExpect(row.expect);
     if (row.verify !== undefined) {
       const verify = row.verify as Record<string, unknown>;
@@ -128,17 +138,23 @@ export function selectionRejection(decision: { action: string; selection?: unkno
  * `verify` dispatches through the same guarded destination click as replay, so a link replay would
  * refuse is refused here before dispatch; its observation is discarded too.
  */
-export async function executeSelection(driver: Driver, selection: DiscoverySelection, signal?: AbortSignal): Promise<Step> {
-  const step: Step = { kind: "click", target: { collection: validateCollectionTarget(selection.target) } };
+export async function executeSelection(driver: Driver, selection: DiscoverySelection, signal?: AbortSignal,
+  root?: CollectionRootCandidate): Promise<Step> {
+  if (selection.version === 2 && !root) invalid("page root was not selected");
+  const target: Target = selection.version === 1 ? selection.target : { collection: {
+    ...selection.target.collection, root: {role: selection.target.collection.root.role, name: root!.name} } };
+  const step: Step = { kind: "click", target: { collection: validateCollectionTarget(target) } };
   const choice = step.target.collection!.choice;
   const link = !choice && selection.verify?.source.kind === "href";
   let dispatch = driver;
-  if (choice || link) {
+  if (choice || link || root) {
     const values = choice?.where.map(predicate => predicate.value as string);
     let dispatched = false;
     dispatch = new Proxy({} as Driver, { get: (_target, property) => {
       if (property === resolveChoiceValues && values) return () => values;
-      if (property === "click") return async (target: Target, ref?: string) => {
+      if (property === "observeCollection" && root)
+        return (request: CollectionTarget) => driver.observeCollectionAtRoot!(request, root.id);
+      if (property === "click" && (choice || link)) return async (target: Target, ref?: string) => {
         if (dispatched) throw new CollectionSelectionError("invalid", "a selection dispatches once");
         dispatched = true;
         if (!ref) throw new CollectionSelectionError("unsupported", "a declared selection requires guarded dispatch");
@@ -152,7 +168,7 @@ export async function executeSelection(driver: Driver, selection: DiscoverySelec
     } });
   }
   await new BuiltinStepHandler({}, {}, signal).execute(step, dispatch);
-  return { kind: "click", target: { collection: validateCollectionTarget(selection.target) } };
+  return { kind: "click", target: { collection: validateCollectionTarget(target) } };
 }
 
 /**

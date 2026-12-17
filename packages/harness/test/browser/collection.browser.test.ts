@@ -88,6 +88,113 @@ test("structural collection parsing retains unnamed items without changing legac
   expect(() => collectionRows('uid=1 button "Open \\"current\\" result"')).toThrow(/ambiguous quoting/);
 });
 
+test("page root selection keeps observed positions and rejects same-name replacements", async () => {
+  await withPage(async ({ driver, actions, page }) => {
+    await page.evaluate(`document.querySelector('#results').before(document.querySelector('#other').cloneNode(true))`);
+    const resolved = { root: { role: "list", name: "Results" }, itemRole: "listitem", target: { role: "button", name: "Open" },
+      order: "dom", index: 1, expectedCount: 2 } as const;
+    const discover = { ...resolved, root: { role: "list", choose: "page" } } as const;
+    const { candidates } = await driver.observeCollectionRoots(discover);
+    expect(candidates.map(({ name, position }) => ({ name, position }))).toEqual([{ name: "Results", position: 2 }]);
+    const first = candidates[0]!;
+    await page.evaluate(`const root = document.querySelector('#results'); root.replaceWith(root.cloneNode(true))`);
+    await expect(driver.observeCollectionAtRoot(resolved, first.id)).rejects.toThrow();
+    expect(actions).toEqual([]);
+    const replay = await resolveCollectionTarget(driver, { collection: resolved });
+    await driver.click(replay.target, replay.ref);
+    expect(actions).toEqual(["click:second"]);
+  });
+});
+
+test("a bound root uses the existing exact click guard after member observation", async () => {
+  await withPage(async ({ driver, actions, page }) => {
+    const resolved = { root: { role: "list", name: "Results" }, itemRole: "listitem", target: { role: "button", name: "Open" },
+      order: "dom", index: 1, expectedCount: 2 } as const;
+    const { candidates } = await driver.observeCollectionRoots({ ...resolved, root: { role: "list", choose: "page" } });
+    const facts = await driver.observeCollectionAtRoot(resolved, candidates.find(r => r.name === "Results")!.id);
+    const ref = facts.items[1]!.target!.ref!;
+    await page.evaluate(`document.querySelector('#other').setAttribute('aria-label', 'Results')`);
+    await expect(driver.click({}, ref)).rejects.toThrow();
+    expect(actions).toEqual([]);
+  });
+});
+
+test("unreadable root declarations do not consume an ordinary button reference", async () => {
+  await withPage(async ({ driver, actions, hook }) => {
+    const selection = { root: { role: "list", choose: "page" }, itemRole: "listitem",
+      target: { role: "button", name: "Open" }, order: "dom", index: 0, expectedCount: 2 } as const;
+    const before = await driver.snapshot({ perception:true });
+    const ordinary = before.find(row => row.role === "button" && row.name === "Open")!;
+    expect(ordinary.ref).toBeTruthy();
+    const missing = await driver.observeCollectionRoots({ ...selection,
+      conditions:[{ control:{ role:"checkbox", name:"Not on this page" }, checked:true }] });
+    expect(missing.candidates).toEqual([]);
+    hook.snapshot = raw => raw + '\nuid=999 button "Open "current" result"';
+    expect((await driver.observeCollectionRoots(selection)).candidates).toEqual([]);
+    delete hook.snapshot;
+    await driver.click({}, ordinary.ref);
+    expect(actions).toEqual(["click:first"]);
+  });
+});
+
+const secondAtPage = { root: { role: "list", choose: "page" }, itemRole: "listitem",
+  target: { role: "button", name: "Open" }, order: "dom", index: 1, expectedCount: 2 } as const;
+
+test("exceeding the root sampling limit offers no partial list and leaves ordinary actions usable", async () => {
+  await withPage(async ({ driver, actions, page }) => {
+    await page.evaluate(`document.body.insertAdjacentHTML('beforeend', '<button id="continue" data-role="button">Continue</button>');
+      for (let n = 0; n < 126; n++) {
+        const el = document.createElement('ul');
+        el.dataset.role = 'list'; el.className = 'extra'; el.setAttribute('aria-label', 'Extra ' + n);
+        document.body.append(el);
+      }`);
+    const ref = (await driver.snapshot({ perception:true })).find(row => row.name === "Continue")!.ref!;
+    expect((await driver.observeCollectionRoots(secondAtPage)).candidates).toEqual([]);
+    await driver.click({}, ref);
+    expect(actions).toEqual(["click:continue"]);
+    await page.evaluate("document.querySelectorAll('.extra').forEach(el => el.remove())");
+    expect((await driver.observeCollectionRoots(secondAtPage)).candidates.map(c => c.name)).toEqual(["Results"]);
+  });
+});
+
+test.each([
+  ["disabled member", "document.querySelector('#second-item').setAttribute('aria-disabled', 'true')"],
+  ["disabled button", "document.querySelector('#second').disabled = true"],
+  ["obstructed button", "document.querySelector('#second').style.pointerEvents = 'none'"],
+])("%s: omit the root without renumbering a usable neighbor", async (_, change) => {
+  await withPage(async ({ driver, actions, page }) => {
+    await page.evaluate(`document.querySelector('#other').insertAdjacentHTML('beforeend',
+      '<li data-role="listitem"><button id="other-second" data-role="button">Open</button></li>'); ` + change);
+    const { candidates } = await driver.observeCollectionRoots(secondAtPage);
+    expect(candidates.map(({name, position}) => [name, position])).toEqual([["Other", 3]]);
+    const facts = await driver.observeCollectionAtRoot({ ...secondAtPage, root:{ role:"list", name:"Other" } }, candidates[0]!.id);
+    await driver.click({}, facts.items[1]!.target!.ref);
+    expect(actions).toEqual(["click:other-second"]);
+  });
+});
+
+test("root offers require the declared control states; an offer never waives a later recheck", async () => {
+  await withPage(async ({ driver, actions, page }) => {
+    const selection = { ...secondAtPage, conditions: [
+      { control:{ role:"textbox", name:"Search" }, value:"cats", disabled:false },
+      { control:{ role:"checkbox", name:"In stock" }, checked:true },
+    ] };
+    const { candidates } = await driver.observeCollectionRoots(selection);
+    expect(candidates.map(c => c.name)).toEqual(["Results"]);
+    const facts = await driver.observeCollectionAtRoot({ ...selection, root:{ role:"list", name:"Results" } }, candidates[0]!.id);
+    await page.evaluate("document.querySelector('#filter').checked = false");
+    await expect(driver.click({}, facts.items[1]!.target!.ref)).rejects.toThrow();
+    expect(actions).toEqual([]);
+    expect((await driver.observeCollectionRoots(selection)).candidates).toEqual([]);
+    await page.evaluate("document.querySelector('#filter').checked = true; document.querySelector('#query').value = 'changed'");
+    expect((await driver.observeCollectionRoots(selection)).candidates).toEqual([]);
+    await page.evaluate("document.querySelector('#query').value = 'cats'; document.querySelector('#query').disabled = true");
+    expect((await driver.observeCollectionRoots(selection)).candidates).toEqual([]);
+    await page.evaluate("document.querySelector('#query').disabled = false");
+    expect((await driver.observeCollectionRoots(selection)).candidates.map(c => c.name)).toEqual(["Results"]);
+  });
+});
+
 test("independent collections, nested exclusion and duplicate labels select exact run-relative nodes", async () => {
   await withPage(async ({ driver, actions, page }) => {
     for (const declaration of [target(), target({ index: 1 }), target({ root: { role: "list", name: "Nested" }, expectedCount: 1 })]) {

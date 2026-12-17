@@ -26,8 +26,7 @@ test('GitHub and npm READMEs share content with platform-safe links', async () =
   const sections = ['## Where it fits', '## See it work', '## Try it locally', '## Benchmarks'];
   const positions = sections.map(section => github.indexOf(section));
   assert(positions.every((position, i) => position >= 0 && (!i || position > positions[i - 1])));
-  assert.equal((github.match(/!\[[^\]]*\]\([^)]*228-[^)]*\.svg\)/g) ?? []).length, 1);
-  assert(github.includes('228-shared-calls.svg'));
+  assert.deepEqual([...github.matchAll(/!\[[^\]]*\]\((docs\/benchmarks\/[^)]*\.svg)\)/g)].map(match => match[1]), ['docs/benchmarks/389-sonnet-5-5-cost.svg']);
 });
 
 test('the shared chart reproduces from unchanged benchmark sources', async () => {

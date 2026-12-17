@@ -47,6 +47,9 @@ Contributions that respect that contract are the most valuable kind.
    removes `needs-merge`. An unsupported merge method is a configuration failure, not a pending
    request: a maintainer must enable merge commits in repository settings before retrying.
    Remove `needs-merge` before merging to cancel the request.
+   Merge runs queue one at a time. The merge queue watchdog cancels a merge run that waits for a
+   hosted runner while `HOSTED_RUNNERS_ENABLED` is off, or that GitHub leaves pending for ten minutes
+   with nothing ahead of it, and starts one fresh merge run in its place.
    Add `no-merge` to block the bot even when `needs-merge` is present. Removing `no-merge`
    resumes an existing request, so remove `needs-merge` too if you want to cancel it.
 

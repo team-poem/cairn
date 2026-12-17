@@ -13,6 +13,8 @@ import type { SelectedItemKey } from "../../core/selected-item-evidence.js";
 interface Row { uid: string; role: string; name: string; collectionUid?: string; itemUid?: string }
 interface Plan { rows: Row[]; root: number; items: number[]; actions: number[]; conditions: number[] }
 interface Measurement {
+  rootIdentity?: string;
+  identities?: string[];
   complete?: unknown;
   verifiedPrefixLength?: number;
   reason?: unknown;
@@ -21,6 +23,31 @@ interface Measurement {
   destination?: unknown;
 }
 type Call = (name: string, args?: Record<string, unknown>) => Promise<string>;
+
+/** The page keeps a weak identity for the DOM root. Unlike a snapshot UID this survives
+ * a fresh capture, but neither a replacement node nor a new document inherits it. */
+export interface ChromeRootBinding { registry: string; identity: string }
+
+/** Every candidate in one decision must describe the same AX capture. Any mutation
+ * while sampling invalidates it; no mutation records or application nodes need retaining.
+ * The timer releases the observer even if the active tab changes before cleanup. */
+export function rootSamplingGuard(registry: string, version: number): string {
+  return `() => {
+    const key = Symbol.for(${JSON.stringify(registry)});
+    globalThis[key]?.dispose();
+    const state = { version:${version}, records:[], overflow:false,
+      retain(records) { if (records.length) { this.overflow = true; this.observer.disconnect(); } },
+      dispose() {
+        this.observer.disconnect(); clearTimeout(this.timer);
+        if (globalThis[key] === this) delete globalThis[key];
+      } };
+    state.observer = new MutationObserver(records => state.retain(records));
+    state.observer.observe(document, {subtree:true, childList:true, characterData:true, attributes:true});
+    state.timer = setTimeout(() => state.dispose(), 120000);
+    globalThis[key] = state;
+    return {};
+  }`;
+}
 
 /** Unnamed structural AX rows intentionally stay outside legacy locator ordinal pools. */
 export function collectionRows(raw: string): Row[] {
@@ -62,10 +89,32 @@ export class ChromeCollectionObservation {
     identity: string,
     private readonly hostKey?: string,
     private readonly hostStamp?: string,
+    private readonly requiredRoot?: ChromeRootBinding,
+    private readonly membershipRegistry?: string,
   ) { this.key = `collection:${identity}`; }
 
   get choice() { return this.selection.choice; }
   get links() { return isLinkCollection(this.selection); }
+
+  /** Use the same membership and coverage measurement as dispatch, without publishing
+   * member refs or retaining a separate copy of the collection for every root candidate. */
+  async captureRoot(raw: string, registry: string): Promise<string | undefined> {
+    let plan: Plan;
+    try { plan = this.plan(raw); }
+    catch (error) {
+      if (error instanceof CollectionSelectionError) return undefined; // not readable on this page
+      throw error;
+    }
+    const result = await this.measure(plan, 0, undefined, undefined, registry);
+    return typeof result.rootIdentity === "string" ? result.rootIdentity : undefined;
+  }
+
+  async membership(raw: string) {
+    const result = await this.measure(this.plan(raw), 0);
+    if (!result.rootIdentity || !result.identities)
+      throw new CollectionSelectionError("incomplete", "collection identities unavailable");
+    return {rootIdentity:result.rootIdentity, identities:result.identities};
+  }
 
   async start(raw: string, candidates: ReadonlyMap<string, PageElement>): Promise<CollectionObservation> {
     const plan = this.plan(raw);
@@ -81,11 +130,12 @@ export class ChromeCollectionObservation {
     this.captured = this.validMeasurement(result);
     return {
       order: "dom", complete,
+      ...(result.rootIdentity ? {rootIdentity:result.rootIdentity} : {}),
       ...(this.captured && result.verifiedPrefixLength !== undefined ? {verifiedPrefixLength: result.verifiedPrefixLength} : {}),
       items: result.items.map((item, position) => {
         const row = typeof item.action === "number" && Number.isInteger(item.action) ? plan.rows[item.action] : undefined;
         const target = row && plan.actions.includes(item.action!) ? candidates.get(row.uid) : undefined;
-        return { position, ...(typeof item.disabled === "boolean" ? { disabled: item.disabled } : {}),
+        return { position, ...(result.identities ? {identity:result.identities[position]} : {}), ...(typeof item.disabled === "boolean" ? { disabled: item.disabled } : {}),
           ...(this.choice ? { choice: item.choice } : {}),
           ...(this.captured && target?.ref ? { target: { ...target, disabled: item.disabled === true || target.disabled === true,
             ...(typeof item.occluded === "boolean" ? { occluded: item.occluded } : {}) } } : {}) };
@@ -183,16 +233,16 @@ export class ChromeCollectionObservation {
     return { rows, root: index(roots[0]!), items: items.map(index), actions: actions.map(index), conditions: conditions.map(index) };
   }
 
-  private async measure(plan: Plan, revision: number, selected?: string, departure?: string): Promise<Measurement> {
+  private async measure(plan: Plan, revision: number, selected?: string, departure?: string, rootRegistry?: string): Promise<Measurement> {
     const result = extractFirstJsonObject(await this.call("evaluate_script", {
-      function: this.script(plan, revision, selected, departure),
+      function: this.script(plan, revision, selected, departure, rootRegistry),
       args: [...plan.rows.map(row => row.uid), ...(selected === undefined ? [] : [selected])],
     }));
     if (!result || typeof result !== "object") throw new CollectionSelectionError("incomplete", "collection DOM measurement failed");
     return result as Measurement;
   }
 
-  private script(plan: Plan, revision: number, selected?: string, departure?: string): string {
+  private script(plan: Plan, revision: number, selected?: string, departure?: string, rootRegistry?: string): string {
     return `(...args) => {
       const spec = ${JSON.stringify(this.selection)}, plan = ${JSON.stringify(plan)};
       const selected = ${JSON.stringify(selected ?? null)}, nodes = args.slice(0, plan.rows.length);
@@ -218,6 +268,8 @@ export class ChromeCollectionObservation {
         if (scopes.length !== 1) return fail(scopes.length ? 'ambiguous scope' : 'missing scope');
         root = scopes[0];
       } else root = element(nodes[plan.root]);
+      ${this.requiredRoot ? `if (globalThis[Symbol.for(${JSON.stringify(this.requiredRoot.registry)})]?.get(root) !== ${JSON.stringify(this.requiredRoot.identity)})
+        return fail('chosen root replaced');` : ""}
       const protectedScopes = [root, ...plan.conditions.map(index => element(nodes[index]))];
       const overlaps = node => !!node && protectedScopes.some(scope =>
         scope === node || scope.contains(node) || node.contains?.(scope));
@@ -274,12 +326,15 @@ export class ChromeCollectionObservation {
         for (let p = el; p; p = p.parentElement) if (p.matches(':disabled') || p.getAttribute('aria-disabled') === 'true') return true;
         return false;
       };
+      // Busy roots may stream multiple members between actions. Sample their
+      // node identities, but never authorize dispatch from a busy observation.
+      const tracking = ${!!this.membershipRegistry};
       const rendered = el => {
         if (!el || el.nodeType !== 1 || !el.isConnected || el.getRootNode() !== document || !el.getClientRects().length) return false;
         if (['hidden','collapse'].includes(getComputedStyle(el).visibility)) return false;
         for (let p = el; p; p = p.parentElement) {
           const style = getComputedStyle(p);
-          if (p.hidden || p.getAttribute('aria-hidden') === 'true' || p.getAttribute('aria-busy') === 'true' ||
+          if (p.hidden || p.getAttribute('aria-hidden') === 'true' || (p.getAttribute('aria-busy') === 'true' && !(tracking && p === root)) ||
               style.display === 'none' || style.opacity === '0' || style.contentVisibility === 'hidden') return false;
         }
         return true;
@@ -300,14 +355,19 @@ export class ChromeCollectionObservation {
         if (!members) return fail('invalid selector');
         if (members.some(member => members.some(other => other !== member && other.contains(member)))) return fail('nested members');
       }
-      const minimum = spec.minCount, prefix = minimum !== undefined;
+      const minimum = spec.minCount, prefix = !tracking && minimum !== undefined;
       const positiveInteger = value => /^\\d+$/.test(value || '') && Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : undefined;
-      if (prefix) {
-        if (!(${ARIA_PREFIX})(members, minimum, root, plan.rows, nodes, owner, positiveInteger))
+
+      // A batch starts at an observed DOM boundary, not at an inferred global
+      // ordinal. If the page supplies ordinal metadata it must still agree.
+      const needsOrdinal = !spec.from || members.some(m => m.hasAttribute('aria-posinset') || m.hasAttribute('aria-setsize'));
+      if (prefix || tracking) {
+        if (prefix && members.length < minimum) return fail('short prefix');
+        if (needsOrdinal && members.length && !(${ARIA_PREFIX})(members, tracking ? members.length : minimum, root, plan.rows, nodes, owner, positiveInteger))
           return fail('unverified prefix');
         const rowCount = root.getAttribute('aria-rowcount');
-        if (rowCount !== null && rowCount !== '-1' && !(positiveInteger(rowCount) >= minimum)) return fail('contradictory count');
-        members = members.slice(0, minimum);
+        if (rowCount !== null && rowCount !== '-1' && !(positiveInteger(rowCount) >= (tracking ? members.length : minimum))) return fail('contradictory count');
+        if (prefix) members = members.slice(0, minimum);
       }
       // Every member keeps its position. A hidden one refuses the collection rather than being skipped.
       if (members.some(member => !rendered(member) || registry?.excluded(member))) return fail('hidden member');
@@ -325,6 +385,17 @@ export class ChromeCollectionObservation {
         if ((member >= 0) !== axInside || (member >= 0 &&
             plan.rows[index].itemUid !== plan.rows[plan.items[member]].uid)) return fail('accessibility action membership');
       }
+      }
+      const identity = {};
+      if (spec.from) {
+        const tokens = globalThis[Symbol.for(${JSON.stringify(this.membershipRegistry ?? this.guardKey + ":member-identities")})] ??= new WeakMap();
+        const token = node => {
+          if (!tokens.has(node)) tokens.set(node, Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
+          return tokens.get(node);
+        };
+        identity.rootIdentity = token(root);
+        identity.identities = members.map(token);
+        if (tracking) return identity;
       }
       const anyPosition = members.some(member => member.hasAttribute('aria-setsize') || member.hasAttribute('aria-posinset'));
       const totalKnown = members.length > 0 && members.every((member, index) =>
@@ -424,6 +495,13 @@ export class ChromeCollectionObservation {
           (registry && registry.status().stamp !== ownership.stamp)) return fail('measurement changed');
       state.collections ??= new Map();
       const coverage = prefix ? {verifiedPrefixLength: minimum} : {};
+      const eligible = choice => choice?.action !== undefined && !choice.disabled && !choice.occluded;
+      ${rootRegistry ? `if ((!prefix && !complete) || !eligible(choices[spec.index])) return fail('ineligible root');
+        if (spec.conditions?.some((want, i) => ['value', 'checked', 'disabled'].some(field =>
+            want[field] !== undefined && conditions[i][field] !== want[field]))) return fail('conditions');
+        const rootIdentities = globalThis[Symbol.for(${JSON.stringify(rootRegistry)})] ??= new WeakMap();
+        if (!rootIdentities.has(root)) rootIdentities.set(root, Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
+        return {rootIdentity:rootIdentities.get(root)};` : ""}
       if (selected !== null) {
         if (!saved || (!prefix && !complete) || saved.root !== root || saved.members.length !== members.length ||
             members.some((node, index) => node !== saved.members[index]) ||
@@ -431,7 +509,7 @@ export class ChromeCollectionObservation {
             conditionNodes.some((node, index) => node !== saved.conditions[index]) || signature !== saved.signature ||
             args[args.length - 1] !== saved.nodes.get(selected) || !actionNodes.includes(args[args.length - 1])) return fail('changed collection');
         const selectedItem = actionNodes.indexOf(args[args.length - 1]);
-        if (choices[selectedItem]?.disabled || choices[selectedItem]?.occluded) return fail('ineligible action');
+        if (!eligible(choices[selectedItem])) return fail('ineligible action');
         if (spec.choice && (choices[selectedItem]?.choice?.complete !== true ||
             spec.choice.where.some((predicate, index) => choices[selectedItem].choice.values[index] !== predicate.value))) return fail('ineligible choice');
         if (departure !== null) {
@@ -454,7 +532,7 @@ export class ChromeCollectionObservation {
           ...(spec.choice ? {choice:spec.choice, choiceFacts:choices.map(choice => choice.choice)} : {}),
           nodes:new Map(plan.rows.map((row, index) => [row.uid, nodes[index]]))});
       }
-      return {complete, ...coverage, items:choices, conditions};
+      return {complete, ...coverage, ...identity, items:choices, conditions};
     }`;
   }
 }

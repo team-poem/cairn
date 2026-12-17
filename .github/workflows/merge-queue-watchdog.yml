@@ -1,0 +1,37 @@
+name: Merge queue watchdog
+
+# workflow_run and schedule become active once this workflow reaches main.
+# Always execute trusted default-branch code; never check out a PR head.
+on:
+  workflow_run:
+    workflows: [ci, pr triage, Merge label policy]
+    types: [completed]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+# Kept out of the merge workflow's group so a stuck merge queue cannot also hold the watchdog.
+concurrency:
+  group: merge-queue-watchdog
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: poem-arm64
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Release a stuck merge queue
+        uses: actions/github-script@v9
+        env:
+          HOSTED_RUNNERS_ENABLED: ${{ vars.HOSTED_RUNNERS_ENABLED }}
+        with:
+          script: |
+            const { watchMergeQueue } = await import(`${process.env.GITHUB_WORKSPACE}/scripts/merge-queue-watchdog.mjs`);
+            await watchMergeQueue({ github, context, core, hostedRunners: process.env.HOSTED_RUNNERS_ENABLED === "true" });
